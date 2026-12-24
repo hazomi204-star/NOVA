@@ -57,8 +57,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 35px;color:var(--muted);f
 </div>
 <script>
 const root=document.documentElement,theme=document.getElementById('theme');
-try{if(localStorage.getItem('nova-theme')==='light')root.classList.add('light')}catch(e){}
-theme.addEventListener('click',()=>{root.classList.toggle('light');try{localStorage.setItem('nova-theme',root.classList.contains('light')?'light':'dark')}catch(e){}});
+theme.addEventListener('click',()=>{const next=root.dataset.theme==='light'?'violet':'light';root.dataset.theme=next;try{localStorage.setItem('nova-design-theme',next)}catch(e){}});
 let filter='all';const search=document.getElementById('search'),cards=[...document.querySelectorAll('.app')],empty=document.getElementById('empty');
 function apply(){const q=search.value.trim().toLowerCase();let count=0;cards.forEach(c=>{const ok=(filter==='all'||c.dataset.category===filter)&&(!q||(c.dataset.search+' '+c.innerText).toLowerCase().includes(q));c.hidden=!ok;if(ok)count++});empty.style.display=count?'none':'block'}
 search.addEventListener('input',apply);document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));filter=b.dataset.filter;apply()}));
