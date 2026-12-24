@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: false
+      - name: Checkout NOVA SQLIME source
+        uses: actions/checkout@v7
+        with:
+          repository: hazomi204-star/-NOVA-SQLIME
+          ref: main
+          path: vendor/sqlime
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -34,7 +41,9 @@ jobs:
       # Every tool, category and blog post must ship its preview media, docs entry and blog media (see scripts/check-parity.mjs)
       - name: Parity check
         run: node scripts/check-parity.mjs --dist
-      - name: Assemble NOVA unified portal
+      - name: Build NOVA SQLIME static site (including SQLite WebAssembly)
+        run: make -C vendor/sqlime build
+      - name: Assemble NOVA unified portal and applications
         run: node scripts/prepare-nova-platform.mjs
       # Publishes dist/ to the gh-pages branch (Settings → Pages → Deploy from branch: gh-pages / root)
       - uses: peaceiris/actions-gh-pages@v4
