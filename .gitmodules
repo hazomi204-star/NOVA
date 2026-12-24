@@ -1,0 +1,9 @@
+[submodule "modules/sqlime"]
+	path = modules/sqlime
+	url = https://github.com/hazomi204-star/-NOVA-SQLIME.git
+[submodule "modules/cap"]
+	path = modules/cap
+	url = https://github.com/hazomi204-star/nova1.git
+[submodule "modules/workerd"]
+	path = modules/workerd
+	url = https://github.com/hazomi204-star/NOVA-WORKERD.git

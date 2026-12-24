@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/postbuild.mjs && node scripts/gen-version.mjs dist",
-    "build:pages": "VITE_BASE=/OpenFile/ vite build && VITE_BASE=/OpenFile/ node scripts/postbuild.mjs && node scripts/gen-version.mjs dist",
+    "build:pages": "VITE_BASE=/NOVA/OpenFile/ vite build && VITE_BASE=/NOVA/OpenFile/ node scripts/postbuild.mjs && node scripts/gen-version.mjs dist",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
