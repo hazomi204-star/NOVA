@@ -2107,3 +2107,14 @@ Built on the shoulders of giants: [pdf-lib](https://pdf-lib.js.org) · [PDF.js](
   <b>If OpenFile saved you an upload, please <a href="https://github.com/aniruddhaadak80/OpenFile">⭐ star the repo</a>.</b><br/>
   <sub>Made with ♥ by <a href="https://github.com/aniruddhaadak80">@aniruddhaadak80</a> · <a href="https://openfile-studio.vercel.app">openfile-studio.vercel.app</a> · <a href="https://aniruddhaadak80.github.io/OpenFile/">GitHub Pages mirror</a></sub>
 </p>
+
+
+## Publish the NOVA portal manually with GitHub Pages
+
+The root `index.html` is the static NOVA portal. To publish this portal directly from the main branch:
+
+1. Open **Settings → Pages**.
+2. Choose **Deploy from a branch**.
+3. Select **main** and **/(root)**, then save.
+
+This publishes the portal only. The OpenFile React application requires its Vite build output; it is not served by pointing Pages at the source tree. The SQLIME application is maintained in the separate `hazomi204-star/-NOVA-SQLIME` repository and can be published independently from its `main` branch root.
