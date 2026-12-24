@@ -37,6 +37,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Restore OpenFile Vite entry for build
+        run: cp openfile.html index.html
       - run: npm run build:pages
       # Every tool, category and blog post must ship its preview media, docs entry and blog media (see scripts/check-parity.mjs)
       - name: Parity check
