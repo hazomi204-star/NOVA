@@ -66,3 +66,15 @@ npm run build:pages
 ## الحقوق والتراخيص
 
 هذا المستودع يجمع ويطوّر واجهة NOVA ومكونات مشاريع مفتوحة المصدر. تبقى حقوق المؤلفين الأصليين وإشعاراتهم وتراخيصهم محفوظة داخل ملفات كل مشروع. تطبيق OpenFile مبني على مشروع [OpenFile الأصلي](https://github.com/aniruddhaadak80/OpenFile)؛ راجع ملفات الترخيص والإشعارات في المستودع قبل إعادة الاستخدام أو التوزيع.
+
+
+## Unified NOVA workspace
+
+The `main` branch now contains the unified platform source:
+
+- `portal/index.html` — NOVA landing page and app launcher.
+- `portal/assets/` — shared visual design system, color themes, background presets, button styles and motion controls.
+- `portal/pages/Cloudflare/`, `AI/`, `Workers/`, and `CAP/` — direct first-party section pages.
+- `scripts/prepare-nova-platform.mjs` — assembles the final Pages artifact with NOVA FILE under `/OpenFile/` and SQLIME under `/SQLIME/`.
+
+The deployment workflow checks out the SQLIME source, builds its static app, preserves its license and attribution files, and publishes the combined `dist/` artifact to the `gh-pages` branch. Cloudflare account operations and backend-only services are documented honestly and are not simulated by static pages.
