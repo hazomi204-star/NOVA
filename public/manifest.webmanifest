@@ -1,12 +1,12 @@
 {
-  "name": "OpenFile: Private File Tools",
-  "short_name": "OpenFile",
-  "description": "Free tools for PDF, images, video, audio and developers that run on your device. Works offline. Open or share files straight into OpenFile.",
+  "name": "NOVA FILE by QUBERA",
+  "short_name": "NOVA FILE",
+  "description": "Private file, document, image, video, audio and developer tools by QUBERA. Built on the open-source OpenFile project.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0B1423",
+  "theme_color": "#0B1423",
   "icons": [
     {
       "src": "icon-192.png",
