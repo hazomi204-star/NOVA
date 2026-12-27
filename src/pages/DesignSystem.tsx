@@ -3,6 +3,7 @@ import { Badge, Button, Input, LayerCard, Sidebar } from '@cloudflare/kumo'
 import { HouseIcon, FileTextIcon, DatabaseIcon, BrainIcon, CloudIcon, ShieldCheckIcon, GearIcon } from '@phosphor-icons/react'
 import { ArrowRight, Palette, ShieldCheck, Layers3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Logo } from '@/components/Logo'
 import { setPageMeta } from '@/lib/seo'
 
 export default function DesignSystem() {
@@ -71,7 +72,7 @@ export default function DesignSystem() {
       </div>
     </main>
     <Sidebar className="mt-4 h-[calc(100vh-2rem)] rounded-xl border border-kumo-hairline bg-kumo-base">
-      <Sidebar.Header><div className="flex items-center gap-2 px-2 py-3"><span className="grid size-8 place-items-center rounded-lg bg-kumo-tint font-semibold text-kumo-brand">N</span><span><span className="block text-sm font-semibold text-kumo-default">NOVA</span><span className="block text-[10px] text-kumo-subtle">by QUBERA</span></span></div></Sidebar.Header>
+      <Sidebar.Header><div className="flex items-center gap-2 px-2 py-3"><span className="shrink-0"><Logo size={32} /></span><span><span className="block text-sm font-semibold text-kumo-default">NOVA</span><span className="block text-[10px] text-kumo-subtle">by QUBERA</span></span></div></Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Group><Sidebar.GroupLabel>المنصة</Sidebar.GroupLabel><Sidebar.Menu>
           <Sidebar.MenuButton icon={HouseIcon} active href="#overview">نظرة عامة</Sidebar.MenuButton>
