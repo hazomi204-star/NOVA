@@ -77,6 +77,7 @@ export default function Settings() {
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid size-14 place-items-center rounded-2xl bg-gradient-brand text-on-accent shadow-lg shadow-accent/25"><SettingsIcon className="size-7" /></motion.div>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight">Settings</h1>
           <p className="mt-1.5 max-w-xl text-muted">Preferences are saved instantly in this browser’s local database. Nothing is synced or uploaded.</p>
+          <Link to="/design-system" className="mt-4 inline-flex items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-fg hover:border-accent hover:text-accent">Open NOVA design system lab →</Link>
 
           <div className="mt-10 space-y-6">
             <Section id="appearance" icon={Sun} title="Appearance" sub="How OpenFile looks and moves. Changes apply instantly.">
