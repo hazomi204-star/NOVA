@@ -85,6 +85,9 @@ The deployment workflow checks out the SQLIME source, builds its static app, pre
 The React application integrates the official `@cloudflare/kumo` component library (v2.22.0) under its MIT license. NOVA does not rebrand or redistribute Cloudflare logos; it keeps the upstream component source and license notices intact while applying QUBERA/NOVA semantic theme tokens and product composition.
 
 - Design lab: `/design-system`
+- Public upstream design skill: https://kumo-ui.com/skill/
+- NOVA-adapted agent prompt: `design/KUMO-DESIGN-AGENT-PROMPT.md`
+- Install the upstream Kumo design skill in an agent workspace: `npx skills add cloudflare/kumo@kumo-design`
 - Theme tokens: `src/index.css`
 - Integration: `src/main.tsx`
 - Upstream: https://github.com/cloudflare/kumo
