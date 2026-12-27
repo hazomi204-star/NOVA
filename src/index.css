@@ -24,7 +24,7 @@
   --color-cyan: #22d3ee;
   --color-emerald: #10b981;
   --color-sky: #38bdf8;
-  --color-orange: #f97316;
+  --color-orange: #F38020;
   --color-lime: #84cc16;
 }
 
@@ -36,9 +36,9 @@
    Font:    --font-user set inline by applyPrefs */
 :root {
   --font-user: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --accent: #F5A524; --accent-glow: #FFB224; --accent-2: #14B8A6; --on-accent: #0A0700;
-  --bg: #0B0D10; --surface: #111418; --surface-2: #181C21; --border: #252A31;
-  --fg: #ECEEF1; --muted: #8B929C; --accent-ink: var(--accent);
+  --accent: #F38020; --accent-glow: #FFB15A; --accent-2: #4A9BCE; --on-accent: #111827;
+  --bg: #0B1423; --surface: #111F32; --surface-2: #172940; --border: #2B3D53;
+  --fg: #F7F9FC; --muted: #A5B3C4; --accent-ink: var(--accent);
   --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent), 0 18px 60px -18px color-mix(in oklab, var(--accent-glow) 55%, transparent);
   color-scheme: dark;
 }
@@ -48,13 +48,13 @@ html[data-theme="black"] {
   color-scheme: dark;
 }
 html[data-theme="dark"] {
-  --bg: #0B0D10; --surface: #111418; --surface-2: #181C21; --border: #252A31;
-  --fg: #ECEEF1; --muted: #8B929C; --accent-2: #22D3EE;
+  --bg: #0B1423; --surface: #111F32; --surface-2: #172940; --border: #2B3D53;
+  --fg: #F7F9FC; --muted: #A5B3C4; --accent-2: #4A9BCE;
   color-scheme: dark;
 }
 html[data-theme="light"] {
-  --bg: #FAFAF7; --surface: #FFFFFF; --surface-2: #F2F1EB; --border: #E5E2D8;
-  --fg: #16140F; --muted: #67645B; --accent-2: #0D9488;
+  --bg: #F5F7FA; --surface: #FFFFFF; --surface-2: #EDF1F6; --border: #D8E0EA;
+  --fg: #172033; --muted: #5F6B7A; --accent-2: #27618A;
   --accent-ink: color-mix(in oklab, var(--accent) 62%, #000);
   --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent), 0 16px 40px -18px color-mix(in oklab, var(--accent) 45%, transparent);
   color-scheme: light;
