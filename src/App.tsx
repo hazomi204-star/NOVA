@@ -16,6 +16,7 @@ const Settings = lazy(() => import('@/pages/Settings'))
 const Blog = lazy(() => import('@/pages/Blog'))
 const BlogPost = lazy(() => import('@/pages/BlogPost'))
 const Install = lazy(() => import('@/pages/Install'))
+const DesignSystem = lazy(() => import('@/pages/DesignSystem'))
 const Open = lazy(() => import('@/pages/Open'))
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="changelog" element={<Docs />} />
             <Route path="history" element={<History />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="design-system" element={<DesignSystem />} />
             <Route path="blog" element={<Blog />} />
             <Route path="blog/:slug" element={<BlogPost />} />
             <Route path="install" element={<Install />} />
