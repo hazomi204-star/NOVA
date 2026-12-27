@@ -1,4 +1,4 @@
-name: Kumo integration lockfile and build
+name: Kumo integration lockfile and build # rerun after NOVA design-lab refinements
 
 on:
   push:
