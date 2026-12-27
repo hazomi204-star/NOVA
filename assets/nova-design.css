@@ -7,3 +7,18 @@
 :root[data-bg="aurora"] body{background:radial-gradient(ellipse at 85% -8%,color-mix(in srgb,var(--purple) 24%,transparent),transparent 38%),radial-gradient(ellipse at 5% 40%,color-mix(in srgb,var(--cyan) 15%,transparent),transparent 34%),var(--bg)}
 :root[data-bg="mesh"] body{background-color:var(--bg)}
 :root[data-bg="plain"] body{background:var(--bg)}
+
+
+/* QUBERA / NOVA Cloud-inspired design tokens (original implementation) */
+:root[data-theme="cloudflare"]{
+ color-scheme:dark;
+ --nova-a:#f38020;--nova-b:#ffb15a;--nova-bg:#0b1423;--nova-panel:#111f32;
+ --nova-line:#2b3d53;--nova-text:#f7f9fc;--nova-muted:#a5b3c4;
+ --bg:#0b1423;--surface:#111f32;--surface2:#172940;--line:#2b3d53;
+ --text:#f7f9fc;--muted:#a5b3c4;--purple:#f38020;--cyan:#ffb15a;
+ --green:#62d6a5;--amber:#f5bd69;--nova-shadow:0 20px 60px #02081299;
+}
+:root[data-theme="cloudflare"] body{
+ background:radial-gradient(ellipse at 80% -12%,#f3802024,transparent 38%),
+ radial-gradient(ellipse at 8% 35%,#27618a22,transparent 34%),var(--nova-bg);
+}
