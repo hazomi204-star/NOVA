@@ -7,3 +7,6 @@
 :root[data-bg="aurora"] body{background:radial-gradient(ellipse at 85% -8%,color-mix(in srgb,var(--purple) 24%,transparent),transparent 38%),radial-gradient(ellipse at 5% 40%,color-mix(in srgb,var(--cyan) 15%,transparent),transparent 34%),var(--bg)}
 :root[data-bg="mesh"] body{background-color:var(--bg)}
 :root[data-bg="plain"] body{background:var(--bg)}
+
+:root[data-theme="cloudflare"]{color-scheme:dark;--nova-a:#F38020;--nova-b:#2F80D8;--nova-bg:#0B1423;--nova-panel:#111F32;--nova-line:#354A62;--nova-text:#F7F9FC;--nova-muted:#A5B3C4;--purple:#F38020;--cyan:#2F80D8;--green:#67D6A5;--amber:#FFB15A}
+:root[data-theme="cloudflare"]{--bg:#0B1423;--surface:#111F32;--surface2:#172940;--line:#354A62;--text:#F7F9FC;--muted:#A5B3C4;--purple:#F38020;--cyan:#2F80D8;--green:#67D6A5;--amber:#FFB15A}
