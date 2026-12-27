@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Badge, Button, Input, LayerCard } from '@cloudflare/kumo'
 import { ArrowRight, Palette, ShieldCheck, Layers3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -7,7 +7,7 @@ import { setPageMeta } from '@/lib/seo'
 export default function DesignSystem() {
   const [workspace, setWorkspace] = useState('NOVA workspace')
   const [saved, setSaved] = useState(false)
-  useState(() => { setPageMeta('NOVA Design System | QUBERA', 'Preview of the QUBERA-branded NOVA component system powered by Cloudflare Kumo.') })
+  useEffect(() => { setPageMeta('NOVA Design System | QUBERA', 'Preview of the QUBERA-branded NOVA component system powered by Cloudflare Kumo.') }, [])
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
