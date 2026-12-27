@@ -37,6 +37,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "build: lock Cloudflare Kumo dependency"
+            git stash push --include-untracked -m 'temporary build outputs before lockfile push' || true
             git pull --rebase origin qubera/platform-foundation
             git push origin qubera/platform-foundation
           fi
