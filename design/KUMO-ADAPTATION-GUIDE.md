@@ -9,7 +9,8 @@ This guide adapts the public Cloudflare Kumo design-system conventions for QUBER
 - Integrated version: `2.22.0`
 - Documentation: https://kumo-ui.com/
 - License: MIT; retain upstream notices as recorded in `licenses/KUMO-NOTICE.md`.
-- Upstream developer guidance: `AGENTS.md` in the Kumo repository.
+- Upstream developer guidance: [Kumo AGENTS.md](https://github.com/cloudflare/kumo/blob/main/AGENTS.md).
+- Public Kumo design skill: [kumo-ui.com/skill](https://kumo-ui.com/skill/); the NOVA-adapted agent prompt is `design/KUMO-DESIGN-AGENT-PROMPT.md`.
 
 ## Rules adopted in NOVA
 
