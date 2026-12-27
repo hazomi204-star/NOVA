@@ -32,5 +32,7 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Typecheck React and Kumo component integration
+        run: npm run typecheck
       - name: Build actual React application and prerendered pages
         run: cp openfile.html index.html && npm run build:pages
