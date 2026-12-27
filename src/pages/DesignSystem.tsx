@@ -14,8 +14,8 @@ export default function DesignSystem() {
     <main className="min-w-0 flex-1 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <div id="overview" className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted"><Palette className="size-3.5" /> QUBERA / NOVA UI FOUNDATION</div>
-          <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">NOVA Design System</h1>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-sm text-muted"><Palette className="size-3.5" /> QUBERA / NOVA design foundation</div>
+          <h1 className="font-display text-3xl font-semibold sm:text-4xl">NOVA Design System</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Official Kumo components, adapted with NOVA brand tokens, Arabic-ready layout and the QUBERA visual identity.</p>
         </div>
         <Link to="/settings" className="rounded-lg border border-border px-3 py-2 text-sm text-muted hover:text-fg">Back to settings</Link>
@@ -71,7 +71,7 @@ export default function DesignSystem() {
       </div>
     </main>
     <Sidebar className="mt-4 h-[calc(100vh-2rem)] rounded-xl border border-kumo-hairline bg-kumo-base">
-      <Sidebar.Header><div className="flex items-center gap-2 px-2 py-3"><span className="grid size-8 place-items-center rounded-lg bg-kumo-tint font-bold text-kumo-brand">N</span><span><span className="block text-sm font-semibold text-kumo-default">NOVA</span><span className="block text-[10px] tracking-widest text-kumo-subtle">BY QUBERA</span></span></div></Sidebar.Header>
+      <Sidebar.Header><div className="flex items-center gap-2 px-2 py-3"><span className="grid size-8 place-items-center rounded-lg bg-kumo-tint font-semibold text-kumo-brand">N</span><span><span className="block text-sm font-semibold text-kumo-default">NOVA</span><span className="block text-[10px] tracking-widest text-kumo-subtle">BY QUBERA</span></span></div></Sidebar.Header>
       <Sidebar.Content>
         <Sidebar.Group><Sidebar.GroupLabel>المنصة</Sidebar.GroupLabel><Sidebar.Menu>
           <Sidebar.MenuButton icon={HouseIcon} active href="#overview">نظرة عامة</Sidebar.MenuButton>
