@@ -1,43 +1,34 @@
-name: Kumo integration lockfile and OpenFile build # run the actual React app entry
+name: NOVA Kumo build verification
 
 on:
   push:
     branches:
       - qubera/platform-foundation
     paths:
-      - .github/workflows/kumo-integration.yml
+      - 'src/**'
+      - 'openfile.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/kumo-integration.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  install-lock-and-build:
+  build-nova-file:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout development branch
         uses: actions/checkout@v4
         with:
           ref: qubera/platform-foundation
-          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - name: Refresh npm lockfile
-        run: npm install --package-lock-only --ignore-scripts
-      - name: Install from lockfile
+      - name: Install locked dependencies
         run: npm ci
-      - name: Build NOVA FILE
+      - name: Build actual React application and prerendered pages
         run: cp openfile.html index.html && npm run build:pages
-      - name: Commit refreshed lockfile
-        run: |
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "build: lock Cloudflare Kumo dependency"
-            git stash push --include-untracked -m 'temporary build outputs before lockfile push' || true
-            git pull --rebase origin qubera/platform-foundation
-            git push origin qubera/platform-foundation
-          fi
