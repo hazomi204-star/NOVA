@@ -6,6 +6,9 @@ on:
       - qubera/platform-foundation
     paths:
       - 'src/**'
+      - 'portal/**'
+      - 'scripts/prepare-nova-platform.mjs'
+      - 'scripts/check-platform-portal.mjs'
       - 'public/**'
       - 'design/**'
       - 'openfile.html'
@@ -36,3 +39,18 @@ jobs:
         run: npm run typecheck
       - name: Build actual React application and prerendered pages
         run: cp openfile.html index.html && npm run build:pages
+      - name: Check NOVA FILE generated assets
+        run: node scripts/check-parity.mjs --dist
+      - name: Checkout NOVA SQLIME source
+        uses: actions/checkout@v7
+        with:
+          repository: hazomi204-star/-NOVA-SQLIME
+          ref: main
+          path: vendor/sqlime
+          persist-credentials: false
+      - name: Build NOVA DATABASE static application
+        run: make -C vendor/sqlime build
+      - name: Assemble the unified QUBERA portal
+        run: node scripts/prepare-nova-platform.mjs
+      - name: Verify portal routes, branding assets and truthful status
+        run: node scripts/check-platform-portal.mjs
