@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Input, LayerCard } from '@cloudflare/kumo'
+import { Badge, Button, Input, LayerCard, Sidebar } from '@cloudflare/kumo'
+import { HouseIcon, FileTextIcon, DatabaseIcon, BrainIcon, CloudIcon, ShieldCheckIcon, GearIcon } from '@phosphor-icons/react'
 import { ArrowRight, Palette, ShieldCheck, Layers3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '@/lib/seo'
@@ -9,8 +10,9 @@ export default function DesignSystem() {
   const [saved, setSaved] = useState(false)
   useEffect(() => { setPageMeta('NOVA Design System | QUBERA', 'Preview of the QUBERA-branded NOVA component system powered by Cloudflare Kumo.') }, [])
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+    <Sidebar.Provider defaultOpen side="right" resizable defaultWidth={248} minWidth={208} maxWidth={320} contained className="flex min-h-screen w-full gap-4">
+    <main className="min-w-0 flex-1 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <div id="overview" className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted"><Palette className="size-3.5" /> QUBERA / NOVA UI FOUNDATION</div>
           <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">NOVA Design System</h1>
@@ -34,7 +36,7 @@ export default function DesignSystem() {
         </LayerCard>
       </div>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
+      <section id="components" className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
         <LayerCard className="min-w-0">
           <LayerCard.Secondary>Interactive component preview</LayerCard.Secondary>
           <LayerCard.Primary>
@@ -63,10 +65,29 @@ export default function DesignSystem() {
           </LayerCard.Primary>
         </LayerCard>
       </section>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+      <div id="tokens" className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div><div className="font-semibold">Ready for staged rollout</div><p className="mt-1 text-sm text-muted">Adopt Kumo components module by module after the build and visual checks pass.</p></div>
         <a href="https://kumo-ui.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-accent">Kumo documentation <ArrowRight size={15}/></a>
       </div>
     </main>
+    <Sidebar className="mt-4 h-[calc(100vh-2rem)] rounded-xl border border-kumo-hairline bg-kumo-base">
+      <Sidebar.Header><div className="flex items-center gap-2 px-2 py-3"><span className="grid size-8 place-items-center rounded-lg bg-kumo-tint font-bold text-kumo-brand">N</span><span><span className="block text-sm font-semibold text-kumo-default">NOVA</span><span className="block text-[10px] tracking-widest text-kumo-subtle">BY QUBERA</span></span></div></Sidebar.Header>
+      <Sidebar.Content>
+        <Sidebar.Group><Sidebar.GroupLabel>المنصة</Sidebar.GroupLabel><Sidebar.Menu>
+          <Sidebar.MenuButton icon={HouseIcon} active href="#overview">نظرة عامة</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={GearIcon} href="#components">مكونات الواجهة</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={Palette} href="#tokens">الألوان والهوية</Sidebar.MenuButton>
+        </Sidebar.Menu></Sidebar.Group>
+        <Sidebar.Group><Sidebar.GroupLabel>منتجات NOVA</Sidebar.GroupLabel><Sidebar.Menu>
+          <Sidebar.MenuButton icon={FileTextIcon} href="#components">NOVA FILE</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={DatabaseIcon} href="#components">NOVA DATABASE</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={BrainIcon} href="#components">NOVA AI</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={CloudIcon} href="#components">NOVA CLOUD</Sidebar.MenuButton>
+          <Sidebar.MenuButton icon={ShieldCheckIcon} href="#components">NOVA SECURITY</Sidebar.MenuButton>
+        </Sidebar.Menu></Sidebar.Group>
+      </Sidebar.Content>
+      <Sidebar.Footer><Sidebar.Trigger /></Sidebar.Footer>
+    </Sidebar>
+    </Sidebar.Provider>
   )
 }
