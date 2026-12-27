@@ -1,3 +1,5 @@
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -463,3 +465,25 @@ input[type="range"]:focus-visible { outline: none; }
 
 /* a focus outline on a direct child of a scrolling or clipping box draws inside it, so it is never cut off */
 :where(.overflow-x-auto, .overflow-y-auto, .overflow-auto, .overflow-hidden, .overflow-x-hidden) > :focus-visible { outline-offset: -2px; }
+
+
+/* QUBERA / NOVA theme overrides for the official Kumo component system.
+   The Kumo component implementation remains upstream and its MIT notice is preserved. */
+:root {
+  --color-kumo-brand: #F38020;
+  --color-kumo-brand-hover: #E56D12;
+  --text-color-kumo-brand: #F38020;
+  --color-kumo-canvas: light-dark(#F5F7FA, #0B1423);
+  --color-kumo-base: light-dark(#FFFFFF, #111F32);
+  --color-kumo-elevated: light-dark(#FFFFFF, #172940);
+  --color-kumo-recessed: light-dark(#EDF1F6, #0D1929);
+  --color-kumo-tint: light-dark(#FFF1E5, #25354A);
+  --color-kumo-control: light-dark(#FFFFFF, #172940);
+  --color-kumo-line: light-dark(#D8E0EA, #354A62);
+  --color-kumo-hairline: light-dark(#E4E9F0, #2B3D53);
+  --text-color-kumo-default: light-dark(#172033, #F7F9FC);
+  --text-color-kumo-strong: light-dark(#0B1423, #FFFFFF);
+  --text-color-kumo-subtle: light-dark(#5F6B7A, #A5B3C4);
+  --text-color-kumo-link: light-dark(#B9500C, #FFB15A);
+}
+#root { isolation: isolate; }
