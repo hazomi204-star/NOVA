@@ -78,3 +78,17 @@ The `main` branch now contains the unified platform source:
 - `scripts/prepare-nova-platform.mjs` — assembles the final Pages artifact with NOVA FILE under `/OpenFile/` and SQLIME under `/SQLIME/`.
 
 The deployment workflow checks out the SQLIME source, builds its static app, preserves its license and attribution files, and publishes the combined `dist/` artifact to the `gh-pages` branch. Cloudflare account operations and backend-only services are documented honestly and are not simulated by static pages.
+
+
+## Kumo UI foundation
+
+The React application integrates the official `@cloudflare/kumo` component library (v2.22.0) under its MIT license. NOVA does not rebrand or redistribute Cloudflare logos; it keeps the upstream component source and license notices intact while applying QUBERA/NOVA semantic theme tokens and product composition.
+
+- Design lab: `/design-system`
+- Theme tokens: `src/index.css`
+- Integration: `src/main.tsx`
+- Upstream: https://github.com/cloudflare/kumo
+- Docs: https://kumo-ui.com/
+- License notice: `licenses/KUMO-NOTICE.md`
+
+The dependency lockfile is refreshed and the production build is checked by the dedicated GitHub Actions workflow added with this integration.
