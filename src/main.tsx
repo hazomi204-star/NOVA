@@ -1,6 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@cloudflare/kumo/styles/tailwind'
 import './index.css'
 
 // Keep Kumo semantic color mode synchronized with the existing NOVA appearance preference.
