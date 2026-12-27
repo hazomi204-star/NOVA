@@ -6,6 +6,8 @@ on:
       - qubera/platform-foundation
     paths:
       - 'src/**'
+      - 'public/**'
+      - 'design/**'
       - 'openfile.html'
       - 'package.json'
       - 'package-lock.json'
