@@ -38,7 +38,23 @@ export default function AudioTagEditor() {
         const mm = await import('music-metadata')
         const m = await mm.parseBlob(file, { skipCovers: false })
         const c = m.common
-        setTags({ title: c.title ?? '', artist: c.artist ?? '', album: c.album ?? '', albumArtist: c.albumartist ?? '', year: c.year ? String(c.year) : '', track: c.track?.no ? `${c.track.no}${c.track.of ? '/' + c.track.of : ''}` : '', disc: c.disk?.no ? `${c.disk.no}${c.disk.of ? '/' + c.disk.of : ''}` : '', genre: (c.genre ?? []).join(', '), composer: (c.composer ?? []).join(', '), comment: (c.comment ?? []).map((x: any) => (typeof x === 'string' ? x : x.text)).filter(Boolean).join('\n'), lyrics: (c.lyrics ?? []).map((x: any) => (typeof x === 'string' ? x : x.text)).filter(Boolean).join('\n') })
+        // music-metadata v13 uses normalized camelCase and plural common-tag fields.
+        const tagsCompat = c as unknown as {
+          trackNumber?: number; trackTotal?: number; diskNumber?: number; diskTotal?: number
+          genres?: string[]; composers?: string[]; comments?: Array<string | { text?: string }>
+        }
+        const trackNo = tagsCompat.trackNumber
+        const diskNo = tagsCompat.diskNumber
+        setTags({
+          title: c.title ?? '', artist: c.artist ?? '', album: c.album ?? '',
+          albumArtist: c.albumArtist ?? '', year: c.year ? String(c.year) : '',
+          track: trackNo ? String(trackNo) + (tagsCompat.trackTotal ? '/' + tagsCompat.trackTotal : '') : '',
+          disc: diskNo ? String(diskNo) + (tagsCompat.diskTotal ? '/' + tagsCompat.diskTotal : '') : '',
+          genre: (tagsCompat.genres ?? []).join(', '),
+          composer: (tagsCompat.composers ?? []).join(', '),
+          comment: (tagsCompat.comments ?? []).map((x) => (typeof x === 'string' ? x : x.text ?? '')).filter(Boolean).join('\n'),
+          lyrics: (c.lyrics ?? []).map((x: any) => (typeof x === 'string' ? x : x.text)).filter(Boolean).join('\n'),
+        })
         const pic = c.picture?.[0]
         setCover(pic ? new Blob([pic.data as BlobPart], { type: pic.format }) : null)
         setInfo({ format: m.format.container ?? ext.toUpperCase(), duration: m.format.duration ?? 0, bitrate: m.format.bitrate, sampleRate: m.format.sampleRate, codec: m.format.codec })
