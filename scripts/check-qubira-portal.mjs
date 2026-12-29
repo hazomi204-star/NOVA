@@ -1,10 +1,14 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 const html=readFileSync(new URL("../portal/index.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../portal/assets/nova-design.css",import.meta.url),"utf8");
 const js=readFileSync(new URL("../portal/assets/platform.js",import.meta.url),"utf8");
+const logo=new URL("../portal/assets/qubira-mark.svg",import.meta.url);
 for(const token of ["QUBIRA","QUBIRA FILE","QUBIRA DATABASE","qubira-mark.svg"]) assert.ok(html.includes(token),"missing "+token);
-for(const token of ["NOVA AI STUDIO","NOVA CAP","NOVA WORKERD","SYSTEM ONLINE"]) assert.ok(!html.includes(token),"unsupported/legacy label remains: "+token);
+for(const token of ["NOVA AI STUDIO","NOVA CAP","NOVA WORKERD","SYSTEM ONLINE","NOVA SQLIME"]) assert.ok(!html.includes(token),"unsupported/legacy label remains: "+token);
+assert.ok(existsSync(logo),"QUBIRA brand mark asset missing");
 assert.ok(css.includes('data-theme="cloudflare"'));
 assert.ok(js.includes("read('theme','cloudflare')"));
+assert.equal((html.match(/class="platform-app"/g)||[]).length,2,"only verified modules should be advertised");
+assert.ok(html.includes('href="./OpenFile/"')&&html.includes('href="./SQLIME/"'));
 console.log("QUBIRA portal integration checks passed");
