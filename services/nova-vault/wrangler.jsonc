@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nova-vault",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://hazomi204-star.github.io,https://qubera.us.ci"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "VAULT_FILES", "class_name": "VaultFile" },
+      { "name": "VAULT_INDEX", "class_name": "VaultIndex" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["VaultFile", "VaultIndex"] }
+  ]
+}
