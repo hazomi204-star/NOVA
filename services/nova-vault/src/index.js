@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const CHUNK_SIZE = 4 * 1024 * 1024;
-const MAX_FILE_BYTES = 1024 * 1024 * 1024;
+const MAX_FILE_BYTES = 900 * 1024 * 1024;
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
 function json(data, status = 200, headers = {}) {
@@ -34,10 +34,19 @@ function error(message, status, request, env, code) {
   return json({ ok: false, error: message, code }, status, corsHeaders(request, env));
 }
 
+function constantTimeEqual(a, b) {
+  const left = new TextEncoder().encode(String(a));
+  const right = new TextEncoder().encode(String(b));
+  let diff = left.length ^ right.length;
+  const length = Math.max(left.length, right.length);
+  for (let i = 0; i < length; i++) diff |= (left[i] || 0) ^ (right[i] || 0);
+  return diff === 0;
+}
+
 function authorized(request, env) {
   const expected = env.NOVA_VAULT_TOKEN;
   const supplied = request.headers.get("Authorization") || "";
-  return Boolean(expected && supplied.startsWith("Bearer ") && supplied.slice(7) === expected);
+  return Boolean(expected && supplied.startsWith("Bearer ") && constantTimeEqual(supplied.slice(7), expected));
 }
 
 function fileStub(env, id) {
@@ -249,7 +258,7 @@ export default {
       return error("not_found", 404, request, env, "not_found");
     } catch (err) {
       const known = String(err?.message || "internal_error");
-      const status = known === "file_not_found" ? 404 : known === "upload_incomplete" ? 409 : 400;
+      const status = known === "file_not_found" ? 404 : known === "upload_incomplete" ? 409 : known.startsWith("invalid_") || known.endsWith("_mismatch") || known.endsWith("_range") || known === "upload_not_open" || known === "part_out_of_range" ? 400 : 500;
       return error(known, status, request, env, known);
     }
   }
