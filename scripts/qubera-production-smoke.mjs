@@ -211,7 +211,7 @@ try {
       };
     });
     if(before.toggleExists) await mobilePage.locator('[data-qbr-file-toggle]').click();
-    await mobilePage.waitForTimeout(250);
+    await mobilePage.waitForTimeout(450);
     const after=await mobilePage.evaluate(()=>{
       const side=document.getElementById('qubera-file-sidebar');
       const rect=side?.getBoundingClientRect();
