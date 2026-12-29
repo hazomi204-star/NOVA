@@ -61,7 +61,7 @@ Secret values were not read or changed. DNS, custom domain mappings, D1 schema/d
 - Public `/api/health` continued to return `status=ok` and `db=ok`.
 - Chromium confirmed the FILE React root, tools listing and PDF tool route load without React page errors in prior runs.
 - A previous mobile run exposed the inner-shell mismatch; the shell selector fix caused the sidebar and toggle to appear with a full-height 844px panel at 390px viewport width.
-- A later race condition was found and guarded. Final post-guard Chromium verification is tracked in GitHub Actions run `52534489314`; do not call the mobile layout fully verified until this run completes successfully.
+- Final post-guard Chromium verification **passed** in GitHub Actions run `52535254638` (commit `683f98e1`). It verified homepage and D1 health, FILE startup with Service Worker allowed and blocked, the 590-tool listing, the Merge PDF page and file input, QUBIRA black/sky theme, and the mobile sidebar at 390×844 with no horizontal overflow. After opening, its bounds were x=130..390 and y=0..844 (260×844 px); no page errors occurred. The earlier CI failure was a double-escaped whitespace regex in the CSP test parser and was corrected.
 - Browser-tool static fetches may show the app's pre-render fallback; the end-to-end Chromium journey is the authoritative check for client-side React execution.
 
 ## Rollback
