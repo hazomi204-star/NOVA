@@ -186,7 +186,7 @@ try {
   const mobileContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   const mobilePage = await mobileContext.newPage();
   const mobileErrors=[];
-  mobilePage.on('pageerror',e=>mobileErrors.push(safeText(e.message)));
+  mobilePage.on('pageerror',e=>mobileErrors.push(safeText(e.stack||e.message)));
   try {
     const response=await mobilePage.goto(origin+'/tools/',{waitUntil:'commit',timeout:25000});
     await mobilePage.waitForTimeout(6500);
