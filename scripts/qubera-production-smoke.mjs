@@ -14,7 +14,7 @@ const safeText = (value) => String(value)
 
 function cspAllowsOrigin(policy, directiveName, expectedOrigin) {
   const directives = String(policy || '').split(';')
-    .map(part => part.trim().split(/\\s+/))
+    .map(part => part.trim().split(/\s+/))
     .filter(parts => parts[0]);
   const name = directiveName.toLowerCase();
   const direct = directives.find(parts => parts[0].toLowerCase() === name);
