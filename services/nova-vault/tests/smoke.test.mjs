@@ -28,6 +28,9 @@ test("NOVA Vault portal includes connection, upload, list and delete controls", 
 
 test("storage service documents provider limits and secret setup", async () => {
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
-  assert.match(readme, /1 GB per Durable Object SQLite limit on Workers Free/);
+  assert.match(readme, /5 GB total stored data per account/);
+  assert.match(readme, /10 GB/);
+  assert.match(readme, /shared Worker secret/);
+  assert.match(readme, /does \\*\\*not\\*\\* yet implement per-user accounts/);
   assert.match(readme, /NOVA_VAULT_TOKEN/);
 });
