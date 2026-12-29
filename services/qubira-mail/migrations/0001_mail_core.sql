@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS sessions_account_idx ON sessions(account_id);
 CREATE TABLE IF NOT EXISTS email_tokens (
  id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
- token_hash TEXT NOT NULL UNIQUE, purpose TEXT NOT NULL CHECK(purpose IN ('verify_recovery','password_reset')),
+ token_hash TEXT NOT NULL UNIQUE, purpose TEXT NOT NULL CHECK(purpose IN ('verify_recovery','password_reset')), target_email TEXT,
  expires_at TEXT NOT NULL, consumed_at TEXT, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS mail_messages (
