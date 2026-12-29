@@ -77,6 +77,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # The prebuild step regenerates this checked-in documentation file.
+          # Keep the source tree clean without discarding dependency changes.
+          git restore -- src/pages/docs/generated.json
+          rm -f audit-production.json audit-production-summary.json
           git status --short
           changed="$(git diff --name-only)"
           for file in $changed; do
@@ -89,6 +93,21 @@ jobs:
             echo "No semver-safe dependency changes were available." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const before = JSON.parse(execFileSync('git', ['show', 'HEAD:package-lock.json'], {encoding:'utf8'}));
+          const after = JSON.parse(readFileSync('package-lock.json','utf8'));
+          const paths = new Set([...Object.keys(before.packages || {}), ...Object.keys(after.packages || {})]);
+          const changes = [];
+          for (const path of paths) {
+            const a = before.packages?.[path]?.version ?? '(absent)';
+            const b = after.packages?.[path]?.version ?? '(absent)';
+            if (a !== b) changes.push({path,from:a,to:b});
+          }
+          const summary = ['## Semver-safe dependency lockfile changes','',...changes.map(x => `- ${x.path}: ${x.from} → ${x.to}`)];
+          process.stdout.write(summary.join('\\n') + '\\n');
+          NODE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
