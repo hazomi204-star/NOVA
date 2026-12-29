@@ -85,6 +85,31 @@ try {
         return { status: r.status, app: body.app ?? null, health: body.status ?? null, db: body.db ?? null, dbLatencyMs: body.dbLatencyMs ?? null };
       } catch (e) { return { error: String(e).slice(0, 200) }; }
     });
+    const apiKeyAuth = await home.evaluate(async () => {
+      const cases = [
+        {name:'versioned-list',path:'/api/v1/keys',method:'GET'},
+        {name:'legacy-list',path:'/api/me/tokens',method:'GET'},
+        {name:'versioned-create',path:'/api/v1/keys',method:'POST',body:{name:'unauthenticated-smoke-test',scopes:['read'],expiresInDays:90}},
+        {name:'versioned-revoke',path:'/api/v1/keys/tok_unauthenticated-smoke-test',method:'DELETE'}
+      ];
+      const results = [];
+      for (const c of cases) {
+        try {
+          const r = await fetch(c.path, {
+            method:c.method,
+            cache:'no-store',
+            headers:c.body ? {'content-type':'application/json'} : {},
+            body:c.body ? JSON.stringify(c.body) : undefined
+          });
+          let body = null;
+          try { body = await r.json(); } catch {}
+          results.push({name:c.name,status:r.status,errorCode:body?.error?.code || body?.error || null});
+        } catch (e) {
+          results.push({name:c.name,error:String(e).slice(0,180)});
+        }
+      }
+      return results;
+    });
     output.homepage = {
       status: response?.status() ?? null,
       title: await home.title(),
@@ -96,6 +121,7 @@ try {
       cspHeader: (output.homepageResponseHeaders?.['content-security-policy'] || '').slice(0,1600)
     };
     output.health = health;
+    output.apiKeyAuth = apiKeyAuth;
   } catch (e) {
     output.homepage = { navigationError: safeText(e.message), consoleErrors: homeConsole, pageErrors: homeErrors, badResponses: homeBad };
   }
@@ -237,6 +263,8 @@ try {
   console.log(JSON.stringify(output,null,2));
   const failed = !output.homepage?.status || output.homepage.status >= 400
     || output.health?.health !== 'ok' || output.health?.db !== 'ok'
+    || !output.apiKeyAuth || output.apiKeyAuth.length !== 4
+    || output.apiKeyAuth.some(x => x.status !== 401 || x.error)
     || output.tools.some(t => !t.status || t.status >= 400 || !t.appReady || t.pageErrors.length > 0
       || !t.toolsListing || !t.toolsListing.status || t.toolsListing.status >= 400
       || t.toolsListing.rootChildren === 0 || t.toolsListing.bootFailure
