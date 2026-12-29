@@ -10,7 +10,7 @@ This branch adds an initial backend slice. It is not production-ready and is not
 - Isolated Wrangler example configuration with a deliberately invalid D1 ID placeholder.
 
 ## Mandatory production gates
-1. Create a new dedicated D1 database. Never bind this service to the existing NOVA production D1 database.
+1. A dedicated Cloudflare D1 database named `qubira-mail-db` has been created and the initial migration applied. Its ID is configured in `wrangler.jsonc`. It is isolated from the existing NOVA production D1 database.
 2. Create a separate Worker and configure DB, EMAIL, MAIL_DOMAIN, APP_ORIGIN and MAIL_FROM. Do not commit secrets.
 3. Cloudflare Email Sending requires Workers Paid for arbitrary external recipients. On Free, destinations are restricted to verified addresses. The account's previously observed verified-only mode therefore blocks Gmail/Yahoo-wide sending until capability/plan changes.
 4. Onboard qubera.us.ci for Email Sending and Email Routing; verify MX, SPF, DKIM and DMARC. Inspect existing DNS first and do not overwrite records blindly.
@@ -35,6 +35,6 @@ This branch adds an initial backend slice. It is not production-ready and is not
 - POST /v1/messages/send { to, subject, text, html } (Bearer session)
 
 ## Local setup
-Copy wrangler.example.jsonc to a private local wrangler.jsonc, replace the D1 placeholder with a newly created dedicated database ID, install dependencies and apply migrations locally. Never commit API tokens, passwords or secret values.
+The repository contains `wrangler.jsonc` bound to the dedicated QUBIRA Mail D1 database. Install dependencies and run `npm run db:migrate:local` for local development. Production deployment remains blocked until Email Service domain onboarding, routing, provider limits and security gates are verified. Never commit API tokens, passwords or secret values.
 
 This is an engineering foundation for review, not a Gmail-equivalent mailbox service.
