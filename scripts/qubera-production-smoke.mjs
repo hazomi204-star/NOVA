@@ -197,6 +197,10 @@ try {
         sidebarExists:!!side,
         sidebarWidth:rect?.width??null,
         toggleExists:!!document.querySelector('[data-qbr-file-toggle]'),
+        rootDirectChildren:[...(document.getElementById('root')?.children||[])].map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),children:e.childElementCount})),
+        headerMatches:[...document.querySelectorAll('#root header')].slice(0,5).map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),parent:e.parentElement?.tagName,parentId:e.parentElement?.id,parentClass:String(e.parentElement?.className||'').slice(0,160)})),
+        mainMatches:[...document.querySelectorAll('#root main')].slice(0,5).map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),parent:e.parentElement?.tagName,parentId:e.parentElement?.id,parentClass:String(e.parentElement?.className||'').slice(0,160)})),
+        searchAnchors:[...document.querySelectorAll('#root [data-tour="search"]')].slice(0,4).map(e=>({tag:e.tagName,parent:e.parentElement?.tagName,parentId:e.parentElement?.id,parentClass:String(e.parentElement?.className||'').slice(0,160)})),
         theme:document.documentElement.dataset.theme??null,
         accent:document.documentElement.dataset.accent??null,
         savedPrefs:(()=>{try{const p=JSON.parse(localStorage.getItem('of:prefs')||'null');return p?{theme:p.theme,accent:p.accent}:null}catch{return null}})()
