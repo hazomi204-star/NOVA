@@ -201,6 +201,7 @@ try {
         sidebarExists:!!side,
         sidebarWidth:rect?.width??null,
         toggleExists:!!document.querySelector('[data-qbr-file-toggle]'),
+        shellLayoutExists:!!document.querySelector('#root > .qbr-file-shell-layout'),
         rootDirectChildren:[...(document.getElementById('root')?.children||[])].map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),children:e.childElementCount})),
         headerMatches:[...document.querySelectorAll('#root header')].slice(0,5).map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),parent:e.parentElement?.tagName,parentId:e.parentElement?.id,parentClass:String(e.parentElement?.className||'').slice(0,160)})),
         mainMatches:[...document.querySelectorAll('#root main')].slice(0,5).map(e=>({tag:e.tagName,id:e.id,className:String(e.className||'').slice(0,160),parent:e.parentElement?.tagName,parentId:e.parentElement?.id,parentClass:String(e.parentElement?.className||'').slice(0,160)})),
