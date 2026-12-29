@@ -1,0 +1,174 @@
+name: QUBIRA Safe Dependency Remediation
+on:
+  push:
+    branches:
+      - qubera/security-audit-remediation-20261229
+    paths:
+      - '.github/workflows/qubera-safe-dependency-remediation.yml'
+      - 'src/tools/audio/audio-tag-editor.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'openfile.html'
+      - 'tests/e2e/playwright.config.ts'
+      - 'scripts/serve-openfile-test.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: qubera-safe-dependency-remediation
+  cancel-in-progress: false
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated remediation branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Refresh specifically patched semver-compatible dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep node-forge on the patched 1.5.x line; do not jump to a newly published major/minor train.
+          npm pkg set 'dependencies.node-forge=~1.5.0'
+          # mermaid's semver range already allows the patched es-toolkit release.
+          npm update es-toolkit node-forge --package-lock-only --ignore-scripts --no-audit
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const versions = {};
+          for (const name of ['es-toolkit','node-forge']) {
+            versions[name] = Object.entries(lock.packages || {})
+              .filter(([p]) => p === `node_modules/${name}` || p.endsWith(`/node_modules/${name}`))
+              .map(([, p]) => p.version);
+          }
+          console.log(JSON.stringify(versions, null, 2));
+          if (!versions['es-toolkit'].some(v => /^1\.(53\.[1-9]|5[4-9]\.|[6-9]\d\.)/.test(v))) {
+            throw new Error('es-toolkit did not move to the patched 1.53.1+ line');
+          }
+          if (!versions['node-forge'].some(v => /^1\.5\./.test(v))) {
+            throw new Error('node-forge did not move to the patched 1.5.x line');
+          }
+          NODE
+      - name: Apply remaining non-breaking npm audit fixes
+        shell: bash
+        run: |
+          set +e
+          npm audit fix --ignore-scripts
+          status=$?
+          set -e
+          echo "npm audit fix exit code: $status" >> "$GITHUB_STEP_SUMMARY"
+          echo "No --force flag or major-version override was used."
+      - name: Clean install from updated lockfile
+        run: npm ci
+      - name: TypeScript checks
+        run: npm run typecheck
+      - name: Production build and prerender
+        run: npm run build
+      - name: Install Chromium for browser verification
+        run: npx playwright install --with-deps chromium
+      - name: Run browser startup and functional smoke suite
+        run: npx playwright test -c tests/e2e/playwright.config.ts --project=chromium
+        env:
+          CI: '1'
+      - name: Record remaining production advisories without suppressing them
+        id: production-audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --json > audit-production.json
+          audit_status=$?
+          set -e
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('audit-production.json', 'utf8'));
+          const meta = report.metadata?.vulnerabilities || {};
+          const rows = Object.entries(report.vulnerabilities || {}).map(([name, v]) => ({
+            name, severity: v.severity, range: v.range, fixAvailable: v.fixAvailable
+          }));
+          const summary = [
+            '## Production dependency audit after safe remediation',
+            '',
+            `- Critical: ${meta.critical || 0}`,
+            `- High: ${meta.high || 0}`,
+            `- Moderate: ${meta.moderate || 0}`,
+            `- Low: ${meta.low || 0}`,
+            '',
+            '| Package | Severity | Affected range | Fix available |',
+            '|---|---|---|---|',
+            ...rows.map(r => `| ${r.name} | ${r.severity} | ${r.range} | ${JSON.stringify(r.fixAvailable)} |`)
+          ].join('\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+          fs.writeFileSync('audit-production-summary.json', JSON.stringify({metadata:meta,vulnerabilities:rows}, null, 2));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `critical=${meta.critical || 0}\nhigh=${meta.high || 0}\nmoderate=${meta.moderate || 0}\nlow=${meta.low || 0}\n`);
+          console.log(summary);
+          NODE
+          echo "npm audit exit code: $audit_status" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit only package manifest and lockfile changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The prebuild step regenerates this checked-in documentation file.
+          # Keep the source tree clean without discarding dependency changes.
+          git restore -- src/pages/docs/generated.json
+          rm -f audit-production.json audit-production-summary.json
+          git status --short
+          changed="$(git diff --name-only)"
+          for file in $changed; do
+            case "$file" in
+              package.json|package-lock.json) ;;
+              *) echo "::error::Unexpected modified file: $file"; exit 1 ;;
+            esac
+          done
+          if [ -z "$changed" ]; then
+            echo "No semver-safe dependency changes were available." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const before = JSON.parse(execFileSync('git', ['show', 'HEAD:package-lock.json'], {encoding:'utf8'}));
+          const after = JSON.parse(readFileSync('package-lock.json','utf8'));
+          const paths = new Set([...Object.keys(before.packages || {}), ...Object.keys(after.packages || {})]);
+          const changes = [];
+          for (const path of paths) {
+            const a = before.packages?.[path]?.version ?? '(absent)';
+            const b = after.packages?.[path]?.version ?? '(absent)';
+            if (a !== b) changes.push({path,from:a,to:b});
+          }
+          const summary = ['## Semver-safe dependency lockfile changes','',...changes.map(x => `- ${x.path}: ${x.from} → ${x.to}`)];
+          process.stdout.write(summary.join('\n') + '\n');
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix(security): apply semver-safe npm audit updates"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Enforce a clean production dependency audit
+        if: always() && steps.production-audit.outcome == 'success'
+        shell: bash
+        run: |
+          critical="${{ steps.production-audit.outputs.critical }}"
+          high="${{ steps.production-audit.outputs.high }}"
+          moderate="${{ steps.production-audit.outputs.moderate }}"
+          echo "Production audit: critical=$critical high=$high moderate=$moderate"
+          if [ "${critical:-0}" != "0" ] || [ "${high:-0}" != "0" ] || [ "${moderate:-0}" != "0" ]; then
+            echo "::error::Production dependency advisories remain. Do not merge or deploy."
+            exit 1
+          fi
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qubera-dependency-audit
+          path: |
+            audit-production.json
+            audit-production-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
