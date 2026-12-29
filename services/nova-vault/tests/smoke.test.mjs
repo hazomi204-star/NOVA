@@ -31,6 +31,6 @@ test("storage service documents provider limits and secret setup", async () => {
   assert.match(readme, /5 GB total stored data per account/);
   assert.match(readme, /10 GB/);
   assert.match(readme, /shared Worker secret/);
-  assert.match(readme, /does \\*\\*not\\*\\* yet implement per-user accounts/);
+  assert.match(readme, /does \*\*not\*\* yet implement per-user accounts/);
   assert.match(readme, /NOVA_VAULT_TOKEN/);
 });
