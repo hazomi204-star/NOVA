@@ -12,6 +12,25 @@ const safeText = (value) => String(value)
   .replace(/(token|secret|key|authorization)(\s*[:=]\s*)[^\s,;]+/gi, '$1$2[REDACTED]')
   .slice(0, 900);
 
+function cspAllowsOrigin(policy, directiveName, expectedOrigin) {
+  const directives = String(policy || '').split(';')
+    .map(part => part.trim().split(/\\s+/))
+    .filter(parts => parts[0]);
+  const name = directiveName.toLowerCase();
+  const direct = directives.find(parts => parts[0].toLowerCase() === name);
+  const fallback = directives.find(parts => parts[0].toLowerCase() === 'default-src');
+  const sources = (direct || fallback || []).slice(1);
+  return sources.some(source => {
+    try {
+      const parsed = new URL(source);
+      return parsed.origin === expectedOrigin && parsed.pathname === '/'
+        && !parsed.search && !parsed.hash && parsed.username === '' && parsed.password === '';
+    } catch {
+      return false;
+    }
+  });
+}
+
 async function appState(page) {
   return page.evaluate(() => {
     const root = document.getElementById('root');
@@ -219,7 +238,7 @@ try {
     || !output.homepageResponseHeaders?.['content-security-policy']?.includes('sha256-Ggt6p2hFWo1Q1U+Ffdonf1JEGI6ql8u3Kw00y/LBIhc=')
     || !output.homepageResponseHeaders?.['content-security-policy']?.includes('sha256-EPxzc54CULLMHMYK1j89A054EHWybyg9w1jS5J73QQQ=')
     || !output.tools.every(t => t.cspHeader?.includes('sha256-Kxth25NV2dn2PkVw9Ou4mAtAQBmb2yI0Bx3/jhEnT7c='))
-    || !output.tools.every(t => t.cspHeader?.includes('https://fonts.googleapis.com') && t.cspHeader?.includes('https://fonts.gstatic.com'))
+    || !output.tools.every(t => cspAllowsOrigin(t.cspHeader, 'style-src', 'https://fonts.googleapis.com') && cspAllowsOrigin(t.cspHeader, 'font-src', 'https://fonts.gstatic.com'))
     || !output.mobile?.status || output.mobile.status >= 400
     || output.mobile.before?.scrollWidth > output.mobile.before?.width
     || output.mobile.after?.scrollWidth > output.mobile.after?.width
