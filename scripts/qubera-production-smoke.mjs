@@ -3,46 +3,61 @@ import fs from 'node:fs/promises';
 
 const origin = 'https://qubera.us.ci';
 const output = { checkedAt: new Date().toISOString(), origin, homepage: null, health: null, tools: [] };
-
 const safeUrl = (value) => {
-  try {
-    const u = new URL(value);
-    return u.origin + u.pathname;
-  } catch { return String(value).slice(0, 180); }
+  try { const u = new URL(value); return u.origin + u.pathname; }
+  catch { return String(value).slice(0, 180); }
 };
 const safeText = (value) => String(value)
   .replace(/Bearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi, 'Bearer [REDACTED]')
   .replace(/(token|secret|key|authorization)(\\s*[:=]\\s*)[^\\s,;]+/gi, '$1$2[REDACTED]')
-  .slice(0, 700);
+  .slice(0, 900);
+
+async function appState(page) {
+  return page.evaluate(() => {
+    const root = document.getElementById('root');
+    const style = root ? getComputedStyle(root) : null;
+    return {
+      htmlClasses: [...document.documentElement.classList],
+      rootExists: !!root,
+      rootChildren: root?.childElementCount ?? 0,
+      rootText: (root?.innerText ?? '').slice(0, 2200),
+      rootOpacity: style?.opacity ?? null,
+      rootDisplay: style?.display ?? null,
+      splashExists: !!document.getElementById('of-splash'),
+      bootFailure: /did not finish starting|still starting/i.test(document.body.innerText),
+    };
+  });
+}
 
 const browser = await chromium.launch({ headless: true });
 try {
   const homeContext = await browser.newContext();
   const home = await homeContext.newPage();
-  const homeErrors = [];
+  const homeErrors = [], homeConsole = [], homeBad = [];
   home.on('pageerror', e => homeErrors.push(safeText(e.message)));
-  let homeStatus = null;
+  home.on('console', m => { if (m.type() === 'error') homeConsole.push(safeText(m.text())); });
+  home.on('response', r => { if (r.status() >= 400) homeBad.push({url:safeUrl(r.url()),status:r.status()}); });
   try {
     const response = await home.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
-    homeStatus = response?.status() ?? null;
-    await home.waitForTimeout(1500);
+    await home.waitForTimeout(2200);
     const health = await home.evaluate(async () => {
       try {
         const r = await fetch('/api/health', { cache: 'no-store' });
         const body = await r.json();
-        return { status: r.status, app: body.app ?? null, health: body.status ?? null, db: body.db ?? null };
+        return { status: r.status, app: body.app ?? null, health: body.status ?? null, db: body.db ?? null, dbLatencyMs: body.dbLatencyMs ?? null };
       } catch (e) { return { error: String(e).slice(0, 200) }; }
     });
     output.homepage = {
-      status: homeStatus,
+      status: response?.status() ?? null,
       title: await home.title(),
       bodyText: safeText(await home.locator('body').innerText().catch(() => '')),
+      consoleErrors: homeConsole,
       pageErrors: homeErrors,
-      health
+      badResponses: homeBad
     };
     output.health = health;
   } catch (e) {
-    output.homepage = { status: homeStatus, navigationError: safeText(e.message), pageErrors: homeErrors };
+    output.homepage = { navigationError: safeText(e.message), consoleErrors: homeConsole, pageErrors: homeErrors, badResponses: homeBad };
   }
   await homeContext.close();
 
@@ -50,78 +65,64 @@ try {
     const context = await browser.newContext({ serviceWorkers });
     const page = await context.newPage();
     const diagnostics = {
-      serviceWorkers,
-      status: null,
-      title: null,
-      pageErrors: [],
-      consoleErrors: [],
-      failedRequests: [],
-      badResponses: [],
-      scripts: [],
-      stylesheets: [],
-      serviceWorkerState: null,
-      bodyText: '',
-      bootFailure: false
+      serviceWorkers, status:null, title:null, pageErrors:[], consoleErrors:[],
+      failedRequests:[], badResponses:[], scripts:[], stylesheets:[],
+      serviceWorkerState:null, state:null, appReady:false, toolsListing:null
     };
-    page.on('pageerror', error => diagnostics.pageErrors.push(safeText(error.stack || error.message)));
-    page.on('console', message => {
-      if (message.type() === 'error') diagnostics.consoleErrors.push(safeText(message.text()));
-    });
-    page.on('requestfailed', request => diagnostics.failedRequests.push({
-      url: safeUrl(request.url()),
-      type: request.resourceType(),
-      error: safeText(request.failure()?.errorText || 'request failed')
+    page.on('pageerror', e => diagnostics.pageErrors.push(safeText(e.stack || e.message)));
+    page.on('console', m => { if (m.type() === 'error') diagnostics.consoleErrors.push(safeText(m.text())); });
+    page.on('requestfailed', r => diagnostics.failedRequests.push({
+      url:safeUrl(r.url()), type:r.resourceType(), error:safeText(r.failure()?.errorText || 'request failed')
     }));
-    page.on('response', response => {
-      if (response.status() >= 400) diagnostics.badResponses.push({
-        url: safeUrl(response.url()),
-        status: response.status(),
-        type: response.request().resourceType()
-      });
-    });
-
+    page.on('response', r => { if (r.status() >= 400) diagnostics.badResponses.push({
+      url:safeUrl(r.url()), status:r.status(), type:r.request().resourceType()
+    }); });
     try {
-      const response = await page.goto(origin + '/tools/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const response = await page.goto(origin + '/tools/', { waitUntil:'domcontentloaded', timeout:60000 });
       diagnostics.status = response?.status() ?? null;
       await page.waitForTimeout(14000);
       diagnostics.title = await page.title();
-      diagnostics.bodyText = safeText(await page.locator('body').innerText().catch(() => ''));
-      diagnostics.bootFailure = /did not finish starting|still starting/i.test(diagnostics.bodyText);
-      diagnostics.scripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(n => {
-        const u = new URL(n.src); return u.origin + u.pathname;
-      }));
-      diagnostics.stylesheets = await page.locator('link[rel="stylesheet"][href]').evaluateAll(nodes => nodes.map(n => {
-        const u = new URL(n.href); return u.origin + u.pathname;
-      }));
+      diagnostics.state = await appState(page);
+      diagnostics.appReady = diagnostics.state.rootExists
+        && diagnostics.state.rootChildren > 0
+        && diagnostics.state.rootOpacity !== '0'
+        && !diagnostics.state.bootFailure;
+      diagnostics.scripts = await page.locator('script[src]').evaluateAll(ns => ns.map(n => { const u=new URL(n.src); return u.origin+u.pathname; }));
+      diagnostics.stylesheets = await page.locator('link[rel="stylesheet"][href]').evaluateAll(ns => ns.map(n => { const u=new URL(n.href); return u.origin+u.pathname; }));
       diagnostics.serviceWorkerState = await page.evaluate(async () => {
-        if (!('serviceWorker' in navigator)) return { supported: false };
-        const regs = await navigator.serviceWorker.getRegistrations();
-        return {
-          supported: true,
-          controlled: !!navigator.serviceWorker.controller,
-          registrations: regs.map(r => ({
-            scope: new URL(r.scope).pathname,
-            active: r.active ? new URL(r.active.scriptURL).pathname : null,
-            waiting: !!r.waiting,
-            installing: !!r.installing
-          }))
-        };
-      }).catch(e => ({ error: safeText(e.message) }));
-      await page.screenshot({ path: `qubera-tools-${serviceWorkers}.png`, fullPage: true }).catch(() => {});
-    } catch (e) {
-      diagnostics.navigationError = safeText(e.message);
+        if (!('serviceWorker' in navigator)) return {supported:false};
+        const rs=await navigator.serviceWorker.getRegistrations();
+        return {supported:true,controlled:!!navigator.serviceWorker.controller,registrations:rs.map(r=>({
+          scope:new URL(r.scope).pathname,active:r.active?new URL(r.active.scriptURL).pathname:null,
+          waiting:!!r.waiting,installing:!!r.installing
+        }))};
+      }).catch(e => ({error:safeText(e.message)}));
+      await page.screenshot({path:`qubera-tools-${serviceWorkers}.png`,fullPage:true}).catch(()=>{});
+
+      const listingResponse = await page.goto(origin + '/tools/tools', {waitUntil:'domcontentloaded',timeout:60000});
+      await page.waitForTimeout(5000);
+      const listingState=await appState(page);
+      diagnostics.toolsListing={
+        status:listingResponse?.status()??null,
+        title:await page.title(),
+        rootChildren:listingState.rootChildren,
+        rootOpacity:listingState.rootOpacity,
+        bootFailure:listingState.bootFailure,
+        text:safeText(listingState.rootText)
+      };
+    } catch(e) {
+      diagnostics.navigationError=safeText(e.message);
     }
     output.tools.push(diagnostics);
     await context.close();
   }
 
-  await fs.writeFile('qubera-production-smoke.json', JSON.stringify(output, null, 2));
-  console.log(JSON.stringify(output, null, 2));
-
+  await fs.writeFile('qubera-production-smoke.json',JSON.stringify(output,null,2));
+  console.log(JSON.stringify(output,null,2));
   const failed = !output.homepage?.status || output.homepage.status >= 400
     || output.health?.health !== 'ok' || output.health?.db !== 'ok'
-    || output.tools.some(t => !t.status || t.status >= 400 || t.bootFailure || t.pageErrors.length > 0);
-  if (failed) process.exitCode = 1;
-} finally {
-  await browser.close();
-}
+    || output.tools.some(t => !t.status || t.status >= 400 || !t.appReady || t.pageErrors.length > 0
+      || !t.toolsListing || !t.toolsListing.status || t.toolsListing.status >= 400
+      || t.toolsListing.rootChildren === 0 || t.toolsListing.bootFailure);
+  if (failed) process.exitCode=1;
+} finally { await browser.close(); }
