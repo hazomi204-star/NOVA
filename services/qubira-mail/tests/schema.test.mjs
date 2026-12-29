@@ -24,3 +24,12 @@ test("worker uses salted PBKDF2 and inbound mail handler",async()=>{
   assert.match(src,/verify_recovery/);
   assert.doesNotMatch(src,/nova-db|NOVA_VAULT_TOKEN|Bearer [A-Za-z0-9_-]{24,}/);
 });
+
+
+test("outbound mail uses the verified platform sender and account reply address", async () => {
+  const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
+  const config = await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  assert.match(source, /from:env\.MAIL_FROM,replyTo:a\.email,to,subject,text/);
+  assert.match(config, /allowed_sender_addresses/);
+  assert.match(config, /noreply@qubera\.us\.ci/);
+});
