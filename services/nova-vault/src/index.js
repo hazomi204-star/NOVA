@@ -70,12 +70,14 @@ export class VaultFile extends DurableObject {
           status TEXT NOT NULL,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
-        );
+        )
+      `);
+      ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS file_chunks (
           part_index INTEGER PRIMARY KEY,
           data BLOB NOT NULL,
           byte_length INTEGER NOT NULL
-        );
+        )
       `);
     });
   }
