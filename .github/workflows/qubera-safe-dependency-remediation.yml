@@ -1,0 +1,103 @@
+name: QUBIRA Safe Dependency Remediation
+on:
+  push:
+    branches:
+      - qubera/security-audit-remediation-20261229
+    paths:
+      - '.github/workflows/qubera-safe-dependency-remediation.yml'
+permissions:
+  contents: write
+concurrency:
+  group: qubera-safe-dependency-remediation
+  cancel-in-progress: false
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated remediation branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Apply non-breaking npm audit fixes only
+        shell: bash
+        run: |
+          set +e
+          npm audit fix --ignore-scripts
+          status=$?
+          set -e
+          echo "npm audit fix exit code: $status" >> "$GITHUB_STEP_SUMMARY"
+          echo "No --force flag or major-version override was used."
+      - name: Clean install from updated lockfile
+        run: npm ci
+      - name: TypeScript checks
+        run: npm run typecheck
+      - name: Production build and prerender
+        run: npm run build
+      - name: Record remaining production advisories without suppressing them
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --json > audit-production.json
+          audit_status=$?
+          set -e
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('audit-production.json', 'utf8'));
+          const meta = report.metadata?.vulnerabilities || {};
+          const rows = Object.entries(report.vulnerabilities || {}).map(([name, v]) => ({
+            name, severity: v.severity, range: v.range, fixAvailable: v.fixAvailable
+          }));
+          const summary = [
+            '## Production dependency audit after safe remediation',
+            '',
+            `- Critical: ${meta.critical || 0}`,
+            `- High: ${meta.high || 0}`,
+            `- Moderate: ${meta.moderate || 0}`,
+            `- Low: ${meta.low || 0}`,
+            '',
+            '| Package | Severity | Affected range | Fix available |',
+            '|---|---|---|---|',
+            ...rows.map(r => `| ${r.name} | ${r.severity} | ${r.range} | ${JSON.stringify(r.fixAvailable)} |`)
+          ].join('\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
+          fs.writeFileSync('audit-production-summary.json', JSON.stringify({metadata:meta,vulnerabilities:rows}, null, 2));
+          console.log(summary);
+          NODE
+          echo "npm audit exit code: $audit_status" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit only package manifest and lockfile changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --short
+          changed="$(git diff --name-only)"
+          for file in $changed; do
+            case "$file" in
+              package.json|package-lock.json) ;;
+              *) echo "::error::Unexpected modified file: $file"; exit 1 ;;
+            esac
+          done
+          if [ -z "$changed" ]; then
+            echo "No semver-safe dependency changes were available." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix(security): apply semver-safe npm audit updates"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qubera-dependency-audit
+          path: |
+            audit-production.json
+            audit-production-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
