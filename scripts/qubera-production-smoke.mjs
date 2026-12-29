@@ -78,9 +78,9 @@ try {
       url:safeUrl(r.url()), status:r.status(), type:r.request().resourceType()
     }); });
     try {
-      const response = await page.goto(origin + '/tools/', { waitUntil:'domcontentloaded', timeout:60000 });
+      const response = await page.goto(origin + '/tools/', { waitUntil:'commit', timeout:25000 });
       diagnostics.status = response?.status() ?? null;
-      await page.waitForTimeout(14000);
+      await page.waitForTimeout(9000);
       diagnostics.title = await page.title();
       diagnostics.state = await appState(page);
       diagnostics.appReady = diagnostics.state.rootExists
@@ -99,17 +99,22 @@ try {
       }).catch(e => ({error:safeText(e.message)}));
       await page.screenshot({path:`qubera-tools-${serviceWorkers}.png`,fullPage:true}).catch(()=>{});
 
-      const listingResponse = await page.goto(origin + '/tools/tools', {waitUntil:'domcontentloaded',timeout:60000});
-      await page.waitForTimeout(5000);
-      const listingState=await appState(page);
+      const listingPage = await context.newPage();
+      const listingErrors = [];
+      listingPage.on('pageerror', e => listingErrors.push(safeText(e.message)));
+      const listingResponse = await listingPage.goto(origin + '/tools/tools', {waitUntil:'commit',timeout:25000});
+      await listingPage.waitForTimeout(4500);
+      const listingState=await appState(listingPage);
       diagnostics.toolsListing={
         status:listingResponse?.status()??null,
-        title:await page.title(),
+        title:await listingPage.title(),
         rootChildren:listingState.rootChildren,
         rootOpacity:listingState.rootOpacity,
         bootFailure:listingState.bootFailure,
+        pageErrors:listingErrors,
         text:safeText(listingState.rootText)
       };
+      await listingPage.close({runBeforeUnload:false}).catch(()=>{});
     } catch(e) {
       diagnostics.navigationError=safeText(e.message);
     }
