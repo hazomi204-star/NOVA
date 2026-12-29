@@ -1,0 +1,49 @@
+name: QUBIRA Production Runtime Diagnostics
+on:
+  push:
+    branches: [qubera/production-runtime-smoke-20261229]
+    paths:
+      - 'scripts/qubera-production-smoke.mjs'
+      - '.github/workflows/qubera-production-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qubera-production-runtime-diagnostics
+  cancel-in-progress: false
+jobs:
+  readonly-production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install repository test dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Inspect production homepage, health and FILE boot
+        id: smoke
+        continue-on-error: true
+        run: node scripts/qubera-production-smoke.mjs
+      - name: Upload redacted runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qubera-production-runtime-diagnostics
+          path: |
+            qubera-production-smoke.json
+            qubera-tools-allow.png
+            qubera-tools-block.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Fail when the live journey is unhealthy
+        if: always()
+        run: |
+          if [ "${{ steps.smoke.outcome }}" != "success" ]; then
+            echo "Production smoke test found a live issue; inspect the diagnostics artifact."
+            exit 1
+          fi
