@@ -42,7 +42,14 @@ jobs:
         run: npm run typecheck
       - name: Production build and prerender
         run: npm run build
+      - name: Install Chromium for browser verification
+        run: npx playwright install --with-deps chromium
+      - name: Run browser startup and functional smoke suite
+        run: npx playwright test -c tests/e2e/playwright.config.ts --project=chromium
+        env:
+          CI: '1'
       - name: Record remaining production advisories without suppressing them
+        id: production-audit
         shell: bash
         run: |
           set +e
@@ -70,6 +77,7 @@ jobs:
           ].join('\n');
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
           fs.writeFileSync('audit-production-summary.json', JSON.stringify({metadata:meta,vulnerabilities:rows}, null, 2));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `critical=${meta.critical || 0}\\nhigh=${meta.high || 0}\\nmoderate=${meta.moderate || 0}\\nlow=${meta.low || 0}\\n`);
           console.log(summary);
           NODE
           echo "npm audit exit code: $audit_status" >> "$GITHUB_STEP_SUMMARY"
@@ -113,6 +121,18 @@ jobs:
           git add package.json package-lock.json
           git commit -m "fix(security): apply semver-safe npm audit updates"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Enforce a clean production dependency audit
+        if: always() && steps.production-audit.outcome == 'success'
+        shell: bash
+        run: |
+          critical="${{ steps.production-audit.outputs.critical }}"
+          high="${{ steps.production-audit.outputs.high }}"
+          moderate="${{ steps.production-audit.outputs.moderate }}"
+          echo "Production audit: critical=$critical high=$high moderate=$moderate"
+          if [ "${critical:-0}" != "0" ] || [ "${high:-0}" != "0" ] || [ "${moderate:-0}" != "0" ]; then
+            echo "::error::Production dependency advisories remain. Do not merge or deploy."
+            exit 1
+          fi
       - name: Upload audit evidence
         if: always()
         uses: actions/upload-artifact@v4
