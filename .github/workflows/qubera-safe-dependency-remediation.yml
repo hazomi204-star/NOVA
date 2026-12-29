@@ -8,6 +8,10 @@ on:
       - 'src/tools/audio/audio-tag-editor.tsx'
       - 'package.json'
       - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'openfile.html'
+      - 'tests/e2e/playwright.config.ts'
+      - 'scripts/serve-openfile-test.mjs'
 permissions:
   contents: write
 concurrency:
