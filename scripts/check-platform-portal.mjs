@@ -21,6 +21,25 @@ if (missing.length) {
   process.exit(1);
 }
 const portal = readFileSync("dist/index.html", "utf8");
+const nestedRouteAssets = [
+  'href="/assets/qubera-nova-mark.svg"',
+  'href="/assets/nova-design.css"',
+  'href="/assets/platform.css"',
+  'src="/assets/platform.js"',
+  'href="/OpenFile/"',
+  'href="/SQLIME/"',
+  'href="/AI/index.html"',
+  'href="/Cloudflare/index.html"',
+  'href="/CAP/index.html"',
+  'href="/Workers/index.html"',
+];
+const nestedRouteMissing = nestedRouteAssets.filter((path) => !portal.includes(path));
+if (nestedRouteMissing.length) {
+  console.error("Nested-route URL check failed:");
+  for (const path of nestedRouteMissing) console.error(" - " + path);
+  process.exit(1);
+}
+console.log("PASS root-relative assets and app routes work from nested paths");
 const checks = [
   ["QUBERA/NOVA page title", /NOVA by QUBERA/.test(portal)],
   ["QUBERA theme token", /data-theme=["']cloudflare["']/.test(portal)],
