@@ -9,7 +9,7 @@ function json(data, status = 200, headers = {}) {
 }
 
 function safeName(value) {
-  const name = String(value || "file").replace(/[\\/\\0-\\x1f\\x7f]/g, "_").trim();
+  const name = String(value || "file").replaceAll("/", "_").replaceAll("\\", "_").replace(/[\u0000-\u001f\u007f]/g, "_").trim();
   return name.slice(0, 180) || "file";
 }
 
@@ -126,7 +126,7 @@ export class VaultFile extends DurableObject {
     const range = request.headers.get("Range");
     let start = 0, end = meta.size - 1, status = 200;
     if (range) {
-      const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (!match) return new Response(null, { status: 416, headers: { "content-range": `bytes */${meta.size}` } });
       if (match[1]) start = Number(match[1]);
       if (match[2]) end = Number(match[2]);
@@ -219,7 +219,7 @@ export default {
         return json({ ok: true, uploadId: id, chunkSize: CHUNK_SIZE, parts: Math.ceil(size / CHUNK_SIZE) }, 201, headers);
       }
 
-      const partMatch = /^\\/v1\\/uploads\\/([0-9a-f-]{36})\\/parts\\/(\\d+)$/.exec(url.pathname);
+      const partMatch = /^\/v1\/uploads\/([0-9a-f-]{36})\/parts\/(\d+)$/.exec(url.pathname);
       if (partMatch && request.method === "PUT") {
         const bytes = new Uint8Array(await request.arrayBuffer());
         if (bytes.byteLength > CHUNK_SIZE) return error("chunk_too_large", 413, request, env, "chunk_size");
@@ -227,7 +227,7 @@ export default {
         return json({ ok: true, ...result }, 200, headers);
       }
 
-      const completeMatch = /^\\/v1\\/uploads\\/([0-9a-f-]{36})\\/complete$/.exec(url.pathname);
+      const completeMatch = /^\/v1\/uploads\/([0-9a-f-]{36})\/complete$/.exec(url.pathname);
       if (completeMatch && request.method === "POST") {
         const stub = fileStub(env, completeMatch[1]);
         const meta = await stub.complete();
@@ -239,7 +239,7 @@ export default {
         return json({ ok: true, files: await indexStub(env).list() }, 200, headers);
       }
 
-      const fileMatch = /^\\/v1\\/files\\/([0-9a-f-]{36})$/.exec(url.pathname);
+      const fileMatch = /^\/v1\/files\/([0-9a-f-]{36})$/.exec(url.pathname);
       if (fileMatch && request.method === "GET") return fileStub(env, fileMatch[1]).fetch(request);
       if (fileMatch && request.method === "DELETE") {
         await fileStub(env, fileMatch[1]).remove();
