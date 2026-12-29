@@ -44,6 +44,10 @@ async function appState(page) {
       rootDisplay: style?.display ?? null,
       splashExists: !!document.getElementById('of-splash'),
       bootFailure: /did not finish starting|still starting/i.test(document.body.innerText),
+      sidebarExists: !!document.getElementById('qubera-file-sidebar'),
+      sidebarRect: (() => { const e=document.getElementById('qubera-file-sidebar'); const r=e?.getBoundingClientRect(); return r?{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null; })(),
+      mobileToggleExists: !!document.querySelector('[data-qbr-file-toggle]'),
+      shellLayoutExists: !!document.querySelector('#root > .qbr-file-shell-layout'),
       theme: document.documentElement.dataset.theme ?? null,
       accent: document.documentElement.dataset.accent ?? null,
       savedPrefs: (() => { try { const p=JSON.parse(localStorage.getItem('of:prefs')||'null'); return p ? {theme:p.theme,accent:p.accent} : null; } catch { return null; } })(),
@@ -217,6 +221,7 @@ try {
         bodyMenuOpen:document.body.classList.contains('qbr-file-open'),
         sidebarLeft:rect?.left??null,
         sidebarRight:rect?.right??null,
+        sidebarRect:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height}:null,
         sidebarTransform:side?getComputedStyle(side).transform:null
       };
     });
@@ -245,8 +250,17 @@ try {
     || !output.tools.every(t => cspAllowsOrigin(t.cspHeader, 'style-src', 'https://fonts.googleapis.com') && cspAllowsOrigin(t.cspHeader, 'font-src', 'https://fonts.gstatic.com'))
     || !output.mobile?.status || output.mobile.status >= 400
     || output.mobile.before?.scrollWidth > output.mobile.before?.width
+    || output.mobile.before?.scrollWidth > output.mobile.before?.width
+    || !output.mobile.before?.sidebarExists
+    || !output.mobile.before?.toggleExists
+    || !output.mobile.before?.shellLayoutExists
     || output.mobile.after?.scrollWidth > output.mobile.after?.width
     || !output.mobile.after?.bodyMenuOpen
+    || !output.mobile.after?.sidebarRect
+    || output.mobile.after?.sidebarRect?.width <= 0
+    || output.mobile.after?.sidebarRect?.height < output.mobile.after?.height * 0.9
+    || output.mobile.after?.sidebarRect?.left < -1
+    || output.mobile.after?.sidebarRect?.right > output.mobile.after?.width + 1
     || output.mobile.pageErrors.length > 0;
   if (failed) process.exitCode=1;
 } finally { await browser.close(); }
