@@ -9,9 +9,13 @@ on:
     paths:
       - "services/qubira-mail/**"
       - ".github/workflows/qubira-mail-check.yml"
+permissions:
+  contents: read
 jobs:
   mail-core:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: services/qubira-mail
