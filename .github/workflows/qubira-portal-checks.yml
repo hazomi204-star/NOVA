@@ -1,0 +1,26 @@
+name: QUBIRA Portal Checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'portal/**'
+      - 'scripts/check-qubira-portal.mjs'
+      - '.github/workflows/qubira-portal-checks.yml'
+  push:
+    branches: [qubera/unified-platform-shell-v1]
+    paths:
+      - 'portal/**'
+      - 'scripts/check-qubira-portal.mjs'
+      - '.github/workflows/qubira-portal-checks.yml'
+permissions:
+  contents: read
+jobs:
+  portal-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate unified QUBIRA portal
+        run: node scripts/check-qubira-portal.mjs
