@@ -24,6 +24,8 @@ Status: active investigation; not a production-readiness certification.
 - Added .github/workflows/qubera-safe-dependency-remediation.yml. It uses non-forced npm audit fix, clean install, typecheck, production build and audit evidence. No advisory suppression or forced major upgrades.
 - Fixed audio-tag-editor.tsx to use current music-metadata fields: albumArtist, trackNumber, trackTotal, discNumber, discTotal, genres, composers, comments and lyrics.
 - Expanded workflow path filters so the type fix triggers CI.
+- Added Chromium Playwright smoke tests after production build; the final audit step now fails when any critical/high/moderate production advisories remain.
+- Adjusted the dependency commit step to restore the generated docs output rather than committing it or failing the run.
 
 ## Explicit blockers
 
