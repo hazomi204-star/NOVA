@@ -11,6 +11,8 @@ test("migration executes in SQLite and creates isolated mail tables",async()=>{
   for(const name of ["accounts","pending_signups","sessions","email_tokens","mail_messages","auth_rate_limits"])assert.ok(tables.includes(name),name);
   const fk=db.prepare("PRAGMA foreign_key_list(mail_messages)").all();
   assert.ok(fk.some(x=>x.table==="accounts"&&x.from==="account_id"));
+  const tokenColumns=db.prepare("PRAGMA table_info(email_tokens)").all().map(x=>x.name);
+  assert.ok(tokenColumns.includes("target_email"));
   db.close();
 });
 
