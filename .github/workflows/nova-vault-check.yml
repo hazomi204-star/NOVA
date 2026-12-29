@@ -1,0 +1,31 @@
+name: NOVA Vault checks
+
+on:
+  push:
+    branches: [feature/nova-cloud-storage]
+    paths:
+      - "services/nova-vault/**"
+      - "portal/pages/Storage/**"
+  pull_request:
+    paths:
+      - "services/nova-vault/**"
+      - "portal/pages/Storage/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check services/nova-vault/src/index.js
+      - name: Check portal syntax
+        run: node --check portal/pages/Storage/vault.js
+      - name: Run NOVA Vault smoke tests
+        run: node --test services/nova-vault/tests/smoke.test.mjs
