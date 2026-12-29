@@ -28,9 +28,8 @@ The scheduled coordinator runs daily and can be triggered manually. A seven-day 
 - The `nova` Worker has the `qubera.us.ci` custom domain enabled; no separate Workers route is configured for that zone. Do not alter DNS or domain ownership as part of this repair cell.
 - `nova-db` is present with 18 tables; `nova-kv` exists. This is inventory only, not proof that all data flows work.
 - Production Worker bindings include `ADMIN_BOOTSTRAP_TOKEN` and `CODE_PEPPER` as secret bindings, plus `APP_NAME`, `APP_ORIGIN`, `ASSETS`, `DB`, and `KV`. Secret values were not read.
-- The QUBIRA portal validation workflow passes.
-- CodeQL passes.
-- Security checks fail in the npm production-dependency audit gate; Gitleaks passes. The exact advisory requiring review must be retrieved from the audit report before dependency changes. Do not weaken the gate or add blanket allowlist entries.
+- The QUBIRA portal validation workflow passes; CodeQL passes; Gitleaks passes.
+- Security checks fail in the npm production-dependency audit gate: 5 high and 3 moderate advisories are reported. High findings include `domutils` (GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr), `es-toolkit` (GHSA-mc5p-3gj7-h877), `node-forge` (GHSA-9qhm-wq3j-j774 and GHSA-q5xr-2c22-5qfr), and multiple `tar` advisories. `es-toolkit` is patched in 1.53.1; `node-forge` fixes are in 1.4.6/1.5.0. `domutils` 3.x has no patch; the upstream fix is 4.1.0 and incompatible with the current cheerio/domutils 3.x dependency path. The `tar` remediation spans a major version boundary for the current 7.x line, so blindly forcing it may break npm/build tooling. Do not weaken the gate or add blanket allowlist entries; update safe direct/transitive dependencies, then run build/tests and re-evaluate unresolved upstream issues.
 - Prior live smoke tests found `/api/v1/keys` returns 404 and `/tools/` displays a startup-failure screen. These are P0 functional blockers until retested and fixed.
 
 ## Authorization boundaries
