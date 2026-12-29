@@ -29,6 +29,8 @@ This branch adds an initial backend slice. It is not production-ready and is not
 - POST /v1/auth/recovery/verify { token }
 - POST /v1/auth/recovery/request { email }
 - POST /v1/auth/recovery/confirm { token, password }
+- POST /v1/account/password { current_password, new_password } (Bearer session; revokes all sessions)
+- PUT /v1/account/recovery-email { recovery_email } (Bearer session; sends a verification link)
 - GET /v1/messages?folder=inbox (Bearer session)
 - POST /v1/messages/send { to, subject, text, html } (Bearer session)
 
