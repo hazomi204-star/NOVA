@@ -25,6 +25,10 @@ async function appState(page) {
       rootDisplay: style?.display ?? null,
       splashExists: !!document.getElementById('of-splash'),
       bootFailure: /did not finish starting|still starting/i.test(document.body.innerText),
+      theme: document.documentElement.dataset.theme ?? null,
+      accent: document.documentElement.dataset.accent ?? null,
+      savedPrefs: (() => { try { const p=JSON.parse(localStorage.getItem('of:prefs')||'null'); return p ? {theme:p.theme,accent:p.accent} : null; } catch { return null; } })(),
+      scriptInlineAllowed: (() => { const p=document.querySelector('meta[http-equiv="Content-Security-Policy"]'); return !!p; })()
     };
   });
 }
@@ -33,8 +37,13 @@ const browser = await chromium.launch({ headless: true });
 try {
   const homeContext = await browser.newContext();
   const home = await homeContext.newPage();
-  const homeErrors = [], homeConsole = [], homeBad = [];
+  const homeErrors = [], homeConsole = [], homeBad = [], homeCsp = [];
   home.on('pageerror', e => homeErrors.push(safeText(e.message)));
+  home.on('console', m => { if (m.type() === 'error') homeConsole.push(safeText(m.text())); });
+  home.on('requestfailed', r => homeBad.push({url:safeUrl(r.url()),failure:safeText(r.failure()?.errorText||'failed')}));
+  home.on('response', r => { if (r.status() >= 400) homeBad.push({url:safeUrl(r.url()),status:r.status()}); });
+  home.on('response', r => { if (r.url() === origin + '/') output.homepageResponseHeaders = r.headers(); });
+  home.on('console', m => { if (/Content Security Policy|Refused to|inline event handler/i.test(m.text())) homeCsp.push(safeText(m.text())); });
   home.on('console', m => { if (m.type() === 'error') homeConsole.push(safeText(m.text())); });
   home.on('response', r => { if (r.status() >= 400) homeBad.push({url:safeUrl(r.url()),status:r.status()}); });
   try {
@@ -53,7 +62,9 @@ try {
       bodyText: safeText(await home.locator('body').innerText().catch(() => '')),
       consoleErrors: homeConsole,
       pageErrors: homeErrors,
-      badResponses: homeBad
+      badResponses: homeBad,
+      cspErrors: homeCsp,
+      cspHeader: (output.homepageResponseHeaders?.['content-security-policy'] || '').slice(0,1600)
     };
     output.health = health;
   } catch (e) {
@@ -67,9 +78,10 @@ try {
     const diagnostics = {
       serviceWorkers, status:null, title:null, pageErrors:[], consoleErrors:[],
       failedRequests:[], badResponses:[], scripts:[], stylesheets:[],
-      serviceWorkerState:null, state:null, appReady:false, toolsListing:null
+      serviceWorkerState:null, state:null, appReady:false, toolsListing:null, toolRoute:null, cspErrors:[]
     };
     page.on('pageerror', e => diagnostics.pageErrors.push(safeText(e.stack || e.message)));
+    page.on('console', m => { if (m.type() === 'error' && /Content Security Policy|Refused to|inline event handler/i.test(m.text())) diagnostics.cspErrors.push(safeText(m.text())); });
     page.on('console', m => { if (m.type() === 'error') diagnostics.consoleErrors.push(safeText(m.text())); });
     page.on('requestfailed', r => diagnostics.failedRequests.push({
       url:safeUrl(r.url()), type:r.resourceType(), error:safeText(r.failure()?.errorText || 'request failed')
@@ -87,6 +99,7 @@ try {
         && diagnostics.state.rootChildren > 0
         && diagnostics.state.rootOpacity !== '0'
         && !diagnostics.state.bootFailure;
+      diagnostics.cspHeader = (response?.headers?.()['content-security-policy'] || '').slice(0,1600);
       diagnostics.scripts = await page.locator('script[src]').evaluateAll(ns => ns.map(n => { const u=new URL(n.src); return u.origin+u.pathname; }));
       diagnostics.stylesheets = await page.locator('link[rel="stylesheet"][href]').evaluateAll(ns => ns.map(n => { const u=new URL(n.href); return u.origin+u.pathname; }));
       diagnostics.serviceWorkerState = await page.evaluate(async () => {
@@ -158,7 +171,10 @@ try {
         rootChildren:document.getElementById('root')?.childElementCount??0,
         sidebarExists:!!side,
         sidebarWidth:rect?.width??null,
-        toggleExists:!!document.querySelector('[data-qbr-file-toggle]')
+        toggleExists:!!document.querySelector('[data-qbr-file-toggle]'),
+        theme:document.documentElement.dataset.theme??null,
+        accent:document.documentElement.dataset.accent??null,
+        savedPrefs:(()=>{try{const p=JSON.parse(localStorage.getItem('of:prefs')||'null');return p?{theme:p.theme,accent:p.accent}:null}catch{return null}})()
       };
     });
     if(before.toggleExists) await mobilePage.locator('[data-qbr-file-toggle]').click();
@@ -191,7 +207,13 @@ try {
       || t.toolsListing.rootChildren === 0 || t.toolsListing.bootFailure
       || !t.toolRoute || !t.toolRoute.status || t.toolRoute.status >= 400
       || t.toolRoute.rootChildren === 0 || t.toolRoute.rootOpacity === '0'
-      || t.toolRoute.bootFailure || t.toolRoute.pageErrors.length > 0)
+      || t.toolRoute.bootFailure || t.toolRoute.pageErrors.length > 0
+      || t.toolRoute.fileInputs < 1)
+    || !output.tools.some(t => t.state?.theme === 'black' || t.state?.savedPrefs?.theme === 'black')
+    || !output.homepageResponseHeaders?.['content-security-policy']?.includes('sha256-Ggt6p2hFWo1Q1U+Ffdonf1JEGI6ql8u3Kw00y/LBIhc=')
+    || !output.homepageResponseHeaders?.['content-security-policy']?.includes('sha256-EPxzc54CULLMHMYK1j89A054EHWybyg9w1jS5J73QQQ=')
+    || !output.tools.every(t => t.cspHeader?.includes('sha256-Kxth25NV2dn2PkVw9Ou4mAtAQBmb2yI0Bx3/jhEnT7c='))
+    || !output.tools.every(t => t.cspHeader?.includes('https://fonts.googleapis.com') && t.cspHeader?.includes('https://fonts.gstatic.com'))
     || !output.mobile?.status || output.mobile.status >= 400
     || output.mobile.before?.scrollWidth > output.mobile.before?.width
     || output.mobile.after?.scrollWidth > output.mobile.after?.width
