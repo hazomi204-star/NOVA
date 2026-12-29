@@ -8,8 +8,8 @@ const safeUrl = (value) => {
   catch { return String(value).slice(0, 180); }
 };
 const safeText = (value) => String(value)
-  .replace(/Bearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi, 'Bearer [REDACTED]')
-  .replace(/(token|secret|key|authorization)(\\s*[:=]\\s*)[^\\s,;]+/gi, '$1$2[REDACTED]')
+  .replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/gi, 'Bearer [REDACTED]')
+  .replace(/(token|secret|key|authorization)(\s*[:=]\s*)[^\s,;]+/gi, '$1$2[REDACTED]')
   .slice(0, 900);
 
 async function appState(page) {
@@ -42,10 +42,16 @@ try {
   home.on('console', m => { if (m.type() === 'error') homeConsole.push(safeText(m.text())); });
   home.on('requestfailed', r => homeBad.push({url:safeUrl(r.url()),failure:safeText(r.failure()?.errorText||'failed')}));
   home.on('response', r => { if (r.status() >= 400) homeBad.push({url:safeUrl(r.url()),status:r.status()}); });
-  home.on('response', r => { if (r.url() === origin + '/') output.homepageResponseHeaders = r.headers(); });
+  home.on('response', r => {
+    if (r.url() === origin + '/') {
+      const h = r.headers();
+      output.homepageResponseHeaders = {
+        'content-security-policy': h['content-security-policy'] || '',
+        'content-type': h['content-type'] || ''
+      };
+    }
+  });
   home.on('console', m => { if (/Content Security Policy|Refused to|inline event handler/i.test(m.text())) homeCsp.push(safeText(m.text())); });
-  home.on('console', m => { if (m.type() === 'error') homeConsole.push(safeText(m.text())); });
-  home.on('response', r => { if (r.status() >= 400) homeBad.push({url:safeUrl(r.url()),status:r.status()}); });
   try {
     const response = await home.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await home.waitForTimeout(2200);
