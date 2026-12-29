@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: qubera-production-runtime-diagnostics
+  group: qubera-production-runtime-diagnostics-v2
   cancel-in-progress: false
 jobs:
   readonly-production-smoke:
@@ -17,12 +17,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            scripts/qubera-production-smoke.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Install repository test dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts
+      - name: Install only the browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.66.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Inspect production homepage, health and FILE boot
@@ -38,6 +43,7 @@ jobs:
             qubera-production-smoke.json
             qubera-tools-allow.png
             qubera-tools-block.png
+            qubera-tools-mobile.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Fail when the live journey is unhealthy
