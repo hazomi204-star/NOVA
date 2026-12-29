@@ -17,6 +17,6 @@
     "database_id":"0107461a-a177-4ae9-a10b-59774b31dde9",
     "migrations_dir":"migrations"
   }],
-  "send_email":[{"name":"EMAIL","remote":true}],
+  "send_email":[{"name":"EMAIL","remote":true,"allowed_sender_addresses":["noreply@qubera.us.ci"]}],
   "observability":{"enabled":true,"head_sampling_rate":1}
 }
