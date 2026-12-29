@@ -1,0 +1,5 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+test("schema isolates accounts, recovery, sessions and mailbox ownership",async()=>{const sql=await readFile(new URL("../migrations/0001_mail_core.sql",import.meta.url),"utf8");for(const name of ["accounts","pending_signups","sessions","email_tokens","mail_messages","auth_rate_limits"])assert.match(sql,new RegExp("CREATE TABLE IF NOT EXISTS "+name));assert.match(sql,/recovery_verified_at/);assert.match(sql,/token_hash TEXT NOT NULL UNIQUE/);assert.match(sql,/REFERENCES accounts\(id\) ON DELETE CASCADE/);});
+test("worker uses salted PBKDF2 and inbound mail handler",async()=>{const src=await readFile(new URL("../src/index.js",import.meta.url),"utf8");assert.match(src,/PBKDF2_ROUNDS = 310000/);assert.match(src,/crypto\.subtle/);assert.match(src,/async email\(message,env\)/);assert.match(src,/verify_recovery/);assert.doesNotMatch(src,/nova-db|NOVA_VAULT_TOKEN|Bearer [A-Za-z0-9_-]{24,}/);});
