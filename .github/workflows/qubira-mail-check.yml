@@ -25,5 +25,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --ignore-scripts
+      - run: npm audit --omit=dev
       - run: node --check src/index.js
       - run: npm test
