@@ -115,6 +115,25 @@ try {
         text:safeText(listingState.rootText)
       };
       await listingPage.close({runBeforeUnload:false}).catch(()=>{});
+
+      const toolPage = await context.newPage();
+      const toolErrors = [];
+      toolPage.on('pageerror', e => toolErrors.push(safeText(e.message)));
+      const toolResponse = await toolPage.goto(origin + '/tools/merge-pdf', {waitUntil:'commit',timeout:25000});
+      await toolPage.waitForTimeout(7000);
+      const toolState = await appState(toolPage);
+      diagnostics.toolRoute = {
+        status:toolResponse?.status()??null,
+        title:await toolPage.title(),
+        rootChildren:toolState.rootChildren,
+        rootOpacity:toolState.rootOpacity,
+        bootFailure:toolState.bootFailure,
+        pageErrors:toolErrors,
+        fileInputs:await toolPage.locator('input[type="file"]').count(),
+        hasDropzone:await toolPage.locator('input[type="file"],[data-dropzone],label[for]').count()>0,
+        text:safeText(toolState.rootText)
+      };
+      await toolPage.close({runBeforeUnload:false}).catch(()=>{});
     } catch(e) {
       diagnostics.navigationError=safeText(e.message);
     }
@@ -122,12 +141,61 @@ try {
     await context.close();
   }
 
+  const mobileContext = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  const mobilePage = await mobileContext.newPage();
+  const mobileErrors=[];
+  mobilePage.on('pageerror',e=>mobileErrors.push(safeText(e.message)));
+  try {
+    const response=await mobilePage.goto(origin+'/tools/',{waitUntil:'commit',timeout:25000});
+    await mobilePage.waitForTimeout(6500);
+    const before=await mobilePage.evaluate(()=>{
+      const side=document.getElementById('qubera-file-sidebar');
+      const rect=side?.getBoundingClientRect();
+      return {
+        width:document.documentElement.clientWidth,
+        scrollWidth:document.documentElement.scrollWidth,
+        rootOpacity:getComputedStyle(document.getElementById('root')).opacity,
+        rootChildren:document.getElementById('root')?.childElementCount??0,
+        sidebarExists:!!side,
+        sidebarWidth:rect?.width??null,
+        toggleExists:!!document.querySelector('[data-qbr-file-toggle]')
+      };
+    });
+    if(before.toggleExists) await mobilePage.locator('[data-qbr-file-toggle]').click();
+    await mobilePage.waitForTimeout(250);
+    const after=await mobilePage.evaluate(()=>{
+      const side=document.getElementById('qubera-file-sidebar');
+      const rect=side?.getBoundingClientRect();
+      return {
+        width:document.documentElement.clientWidth,
+        scrollWidth:document.documentElement.scrollWidth,
+        bodyMenuOpen:document.body.classList.contains('qbr-file-open'),
+        sidebarLeft:rect?.left??null,
+        sidebarRight:rect?.right??null,
+        sidebarTransform:side?getComputedStyle(side).transform:null
+      };
+    });
+    output.mobile={status:response?.status()??null,before,after,pageErrors:mobileErrors};
+    await mobilePage.screenshot({path:'qubera-tools-mobile.png',fullPage:true}).catch(()=>{});
+  } catch(e) {
+    output.mobile={navigationError:safeText(e.message),pageErrors:mobileErrors};
+  }
+  await mobileContext.close();
+
   await fs.writeFile('qubera-production-smoke.json',JSON.stringify(output,null,2));
   console.log(JSON.stringify(output,null,2));
   const failed = !output.homepage?.status || output.homepage.status >= 400
     || output.health?.health !== 'ok' || output.health?.db !== 'ok'
     || output.tools.some(t => !t.status || t.status >= 400 || !t.appReady || t.pageErrors.length > 0
       || !t.toolsListing || !t.toolsListing.status || t.toolsListing.status >= 400
-      || t.toolsListing.rootChildren === 0 || t.toolsListing.bootFailure);
+      || t.toolsListing.rootChildren === 0 || t.toolsListing.bootFailure
+      || !t.toolRoute || !t.toolRoute.status || t.toolRoute.status >= 400
+      || t.toolRoute.rootChildren === 0 || t.toolRoute.rootOpacity === '0'
+      || t.toolRoute.bootFailure || t.toolRoute.pageErrors.length > 0)
+    || !output.mobile?.status || output.mobile.status >= 400
+    || output.mobile.before?.scrollWidth > output.mobile.before?.width
+    || output.mobile.after?.scrollWidth > output.mobile.after?.width
+    || !output.mobile.after?.bodyMenuOpen
+    || output.mobile.pageErrors.length > 0;
   if (failed) process.exitCode=1;
 } finally { await browser.close(); }
