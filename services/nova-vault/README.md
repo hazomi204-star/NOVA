@@ -15,7 +15,7 @@ NOVA Vault is NOVA's own application-level file storage service. It does not use
 
 This is a custom storage engine and API, not a new physical storage network. The durable bytes still live on Cloudflare Durable Objects. Cloudflare currently documents a 1 GB per Durable Object SQLite limit on Workers Free and 10 GB per object on Workers Paid, with a 5 GB aggregate Free-plan storage allowance. BLOB rows are limited to 8 MB, so NOVA uses 4 MiB chunks. Storage and compute can incur charges on paid plans. Do not promise unlimited or free storage.
 
-Each file currently has its own Durable Object, which avoids placing all binary content into one hot object. The metadata index is a separate Durable Object. This first release is intentionally capped at 1 GiB per file and 500 files in the listing response. Production multi-user quotas, per-user identities, encryption-at-rest key management, malware scanning, lifecycle policies, backups/export, and admin controls remain follow-up work.
+Each file currently has its own Durable Object, which avoids placing all binary content into one hot object. The metadata index is a separate Durable Object. This first release is intentionally capped at 900 MiB per file and 500 files in the listing response. Production multi-user quotas, per-user identities, encryption-at-rest key management, malware scanning, lifecycle policies, backups/export, and admin controls remain follow-up work.
 
 ## Deploy
 
