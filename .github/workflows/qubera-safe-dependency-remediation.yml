@@ -45,10 +45,10 @@ jobs:
               .map(([, p]) => p.version);
           }
           console.log(JSON.stringify(versions, null, 2));
-          if (!versions['es-toolkit'].some(v => /^1\\.(53\\.[1-9]|5[4-9]\\.|[6-9]\\d\\.)/.test(v))) {
+          if (!versions['es-toolkit'].some(v => /^1\.(53\.[1-9]|5[4-9]\.|[6-9]\d\.)/.test(v))) {
             throw new Error('es-toolkit did not move to the patched 1.53.1+ line');
           }
-          if (!versions['node-forge'].some(v => /^1\\.5\\./.test(v))) {
+          if (!versions['node-forge'].some(v => /^1\.5\./.test(v))) {
             throw new Error('node-forge did not move to the patched 1.5.x line');
           }
           NODE
