@@ -33,7 +33,7 @@ export default defineConfig({
     { name: 'responsive-webkit', testMatch: /responsive\.spec\.ts$/, grep: /phone-390|blog navigation/, use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `node scripts/serve-openfile-test.mjs`,
     cwd: '../..',
     url: `http://127.0.0.1:${PORT}/`,
     reuseExistingServer: !process.env.CI,
