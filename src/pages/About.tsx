@@ -14,7 +14,7 @@ import { Button } from '@/components/ui'
 
 export default function About() {
   useEffect(() => {
-    setPageMeta('About | OpenFile', `OpenFile is an open-source workbench of ${TOOLS.length}+ file tools that run in your browser, made by ${AUTHOR.name}.`)
+    setPageMeta('About NOVA FILE | QUBERA', `NOVA FILE by QUBERA is a private browser-based tools workspace built on the OpenFile open-source project, with ${TOOLS.length}+ tools. Original project author: ${AUTHOR.name}.`)
     setJsonLd('about', { '@context': 'https://schema.org', '@type': 'Person', name: AUTHOR.name, url: location.origin + import.meta.env.BASE_URL + 'about#author', image: location.origin + AUTHOR.photo, jobTitle: 'Open-source developer', homeLocation: { '@type': 'Place', name: AUTHOR.location }, sameAs: AUTHOR.links.map((l) => l.url) })
     return () => setJsonLd('about', null)
   }, [])
@@ -34,9 +34,9 @@ export default function About() {
         <Aurora density={30} />
         <div className="dot-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-5xl px-4 pb-14 pt-16 sm:px-6 sm:pb-20 sm:pt-20">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-xs font-bold uppercase tracking-widest text-accent">About OpenFile</motion.div>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="text-xs font-bold uppercase tracking-widest text-accent">About NOVA FILE</motion.div>
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-4 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">Files are personal.<br /><span className="text-gradient">Your tools should be too.</span></motion.h1>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">OpenFile is an open-source workbench of <span className="whitespace-nowrap">{TOOLS.length}+</span> tools for PDFs, images, video, audio, data and code. Instead of uploading documents to someone else's server, every tool runs inside your browser using WebAssembly, Canvas, Web Workers and on-device AI models.</motion.p>
+          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mt-6 max-w-3xl text-lg leading-relaxed text-muted">NOVA FILE is QUBERA's private tools workspace, built on the OpenFile open-source project. It brings <span className="whitespace-nowrap">{TOOLS.length}+</span> tools for PDFs, images, video, audio, data and code into one browser-based workspace. Original project credit remains with the upstream author; see the <a href="https://github.com/aniruddhaadak80/OpenFile" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">OpenFile source repository</a>. Files are processed locally in your browser where supported.</motion.p>
         </div>
       </section>
 

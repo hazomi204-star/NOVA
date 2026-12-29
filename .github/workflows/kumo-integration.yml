@@ -1,0 +1,59 @@
+name: NOVA Kumo build verification
+
+on:
+  push:
+    branches:
+      - qubera/platform-foundation
+    paths:
+      - 'src/**'
+      - 'portal/**'
+      - 'scripts/prepare-nova-platform.mjs'
+      - 'scripts/check-platform-portal.mjs'
+      - 'public/**'
+      - 'design/**'
+      - 'openfile.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/kumo-integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-nova-file:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v7
+        with:
+          ref: qubera/platform-foundation
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck React and Kumo component integration
+        run: npm run typecheck
+      - name: Build actual React application and prerendered pages
+        run: cp openfile.html index.html && npm run build:pages
+      - name: Check NOVA FILE generated assets
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          node --input-type=module -e "import { readFileSync, readdirSync } from 'node:fs'; const html = readFileSync('dist/index.html', 'utf8'); const assets = readdirSync('dist/assets'); if (!html.trim() || assets.length === 0) process.exit(1); console.log('PASS NOVA FILE HTML and ' + assets.length + ' built assets');"
+      - name: Checkout NOVA SQLIME source
+        uses: actions/checkout@v7
+        with:
+          repository: hazomi204-star/-NOVA-SQLIME
+          ref: main
+          path: vendor/sqlime
+          persist-credentials: false
+      - name: Build NOVA DATABASE static application
+        run: make -C vendor/sqlime build
+      - name: Assemble the unified QUBERA portal
+        run: node scripts/prepare-nova-platform.mjs
+      - name: Verify portal routes, branding assets and truthful status
+        run: node scripts/check-platform-portal.mjs

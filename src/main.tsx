@@ -1,6 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+
+// Keep Kumo semantic color mode synchronized with the existing NOVA appearance preference.
+const syncKumoMode = () => { document.documentElement.dataset.mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+syncKumoMode()
+new MutationObserver(syncKumoMode).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 import App from './App'
 import { applyPrefs } from './lib/prefs'
 import { registerPWA } from './lib/app/pwa'

@@ -16,7 +16,7 @@ export const ACCENTS: Record<AccentPref, { name: string; main: string; glow: str
   cyan: { name: 'Cyan', main: '#22D3EE', glow: '#67E8F9' },
   emerald: { name: 'Emerald', main: '#10B981', glow: '#34D399' },
   sky: { name: 'Sky', main: '#38BDF8', glow: '#7DD3FC' },
-  orange: { name: 'Orange', main: '#F97316', glow: '#FB923C' },
+  orange: { name: 'Orange', main: '#F38020', glow: '#FFB15A' },
   lime: { name: 'Lime', main: '#84CC16', glow: '#A3E635' },
   red: { name: 'Red', main: '#EF4444', glow: '#F87171' },
   slate: { name: 'Slate', main: '#94A3B8', glow: '#CBD5E1' },
@@ -43,7 +43,7 @@ export interface Prefs {
   historyEnabled: boolean
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: 'system', reducedMotion: 'system', accent: 'gold', density: 'comfortable', radius: 'rounded', font: 'inter', imageQuality: 90, outputNaming: '{name}', historyEnabled: true }
+export const DEFAULT_PREFS: Prefs = { theme: 'system', reducedMotion: 'system', accent: 'orange', density: 'comfortable', radius: 'rounded', font: 'inter', imageQuality: 90, outputNaming: '{name}', historyEnabled: true }
 export const PREFS_KEY = 'of:prefs'
 
 export function normalizePrefs(p: unknown): Prefs {
