@@ -5,6 +5,9 @@ on:
       - qubera/security-audit-remediation-20261229
     paths:
       - '.github/workflows/qubera-safe-dependency-remediation.yml'
+      - 'src/tools/audio/audio-tag-editor.tsx'
+      - 'package.json'
+      - 'package-lock.json'
 permissions:
   contents: write
 concurrency:
