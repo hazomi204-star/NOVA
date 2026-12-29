@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const html=readFileSync(new URL("../portal/index.html",import.meta.url),"utf8");
+const css=readFileSync(new URL("../portal/assets/nova-design.css",import.meta.url),"utf8");
+const js=readFileSync(new URL("../portal/assets/platform.js",import.meta.url),"utf8");
+for(const token of ["QUBIRA","QUBIRA FILE","QUBIRA DATABASE","qubira-mark.svg"]) assert.ok(html.includes(token),"missing "+token);
+for(const token of ["NOVA AI STUDIO","NOVA CAP","NOVA WORKERD","SYSTEM ONLINE"]) assert.ok(!html.includes(token),"unsupported/legacy label remains: "+token);
+assert.ok(css.includes('data-theme="cloudflare"'));
+assert.ok(js.includes("read('theme','cloudflare')"));
+console.log("QUBIRA portal integration checks passed");
