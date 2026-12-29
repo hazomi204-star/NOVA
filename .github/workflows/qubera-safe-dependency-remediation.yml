@@ -27,7 +27,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Apply non-breaking npm audit fixes only
+      - name: Refresh specifically patched semver-compatible dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Keep node-forge on the patched 1.5.x line; do not jump to a newly published major/minor train.
+          npm pkg set 'dependencies.node-forge=~1.5.0'
+          # mermaid's semver range already allows the patched es-toolkit release.
+          npm update es-toolkit node-forge --package-lock-only --ignore-scripts --no-audit
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const versions = {};
+          for (const name of ['es-toolkit','node-forge']) {
+            versions[name] = Object.entries(lock.packages || {})
+              .filter(([p]) => p === `node_modules/${name}` || p.endsWith(`/node_modules/${name}`))
+              .map(([, p]) => p.version);
+          }
+          console.log(JSON.stringify(versions, null, 2));
+          if (!versions['es-toolkit'].some(v => /^1\\.(53\\.[1-9]|5[4-9]\\.|[6-9]\\d\\.)/.test(v))) {
+            throw new Error('es-toolkit did not move to the patched 1.53.1+ line');
+          }
+          if (!versions['node-forge'].some(v => /^1\\.5\\./.test(v))) {
+            throw new Error('node-forge did not move to the patched 1.5.x line');
+          }
+          NODE
+      - name: Apply remaining non-breaking npm audit fixes
         shell: bash
         run: |
           set +e
