@@ -40,6 +40,10 @@ jobs:
       - name: Restore OpenFile Vite entry for build
         run: cp openfile.html index.html
       - run: npm run build:pages
+      # Regenerate the registry-backed README/docs catalog before parity validation.
+      # This keeps the check strict while avoiding false failures from stale generated files.
+      - name: Regenerate tool catalog
+        run: npm run docs:catalog
       # Every tool, category and blog post must ship its preview media, docs entry and blog media (see scripts/check-parity.mjs)
       - name: Parity check
         run: node scripts/check-parity.mjs --dist
