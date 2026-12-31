@@ -1,0 +1,31 @@
+name: QUBIRA Mail Core Checks
+on:
+  pull_request:
+    paths:
+      - "services/qubira-mail/**"
+      - ".github/workflows/qubira-mail-check.yml"
+  push:
+    branches: ["feature/qubira-mail-platform-core"]
+    paths:
+      - "services/qubira-mail/**"
+      - ".github/workflows/qubira-mail-check.yml"
+permissions:
+  contents: read
+jobs:
+  mail-core:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: services/qubira-mail
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm audit --omit=dev
+      - run: node --check src/index.js
+      - run: npx wrangler deploy --dry-run
+      - run: npm test

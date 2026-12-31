@@ -1,0 +1,22 @@
+{
+  "$schema":"node_modules/wrangler/config-schema.json",
+  "name":"qubira-mail",
+  "main":"src/index.js",
+  "compatibility_date":"2026-12-29",
+  "compatibility_flags":["nodejs_compat"],
+  "workers_dev":true,
+  "vars":{
+    "MAIL_DOMAIN":"qubera.us.ci",
+    "APP_ORIGIN":"https://qubera.us.ci",
+    "MAIL_FROM":"noreply@qubera.us.ci",
+    "MAIL_FROM_NAME":"QUBIRA Mail"
+  },
+  "d1_databases":[{
+    "binding":"DB",
+    "database_name":"qubira-mail-db",
+    "database_id":"0107461a-a177-4ae9-a10b-59774b31dde9",
+    "migrations_dir":"migrations"
+  }],
+  "send_email":[{"name":"EMAIL","remote":true,"allowed_sender_addresses":["noreply@qubera.us.ci"]}],
+  "observability":{"enabled":true,"head_sampling_rate":1}
+}

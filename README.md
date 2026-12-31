@@ -23,6 +23,7 @@ NOVA هي البوابة الرئيسية لمجموعة أدوات ومشاري
 | **NOVA SQLIME** | مختبر SQLite تفاعلي داخل المتصفح باستخدام WebAssembly | موقع ثابت مستقل |
 | **NOVA CAP** | CAPTCHA للتحقق من الطلبات والزيارات الآلية | يحتاج إلى خدمة خلفية للتحقق |
 | **NOVA WORKERD** | بيئة تشغيل JavaScript وWebAssembly | برنامج خادم، وليس موقعًا ثابتًا |
+| **QUBIRA Mail** | واجهة بريد QUBIRA على `@qubera.us.ci` | واجهة أولية ثابتة؛ تتطلب خدمة خلفية للبريد الفعلي |
 
 ## النشر اليدوي للبوابة عبر GitHub Pages
 
@@ -78,3 +79,11 @@ The `main` branch now contains the unified platform source:
 - `scripts/prepare-nova-platform.mjs` — assembles the final Pages artifact with NOVA FILE under `/OpenFile/` and SQLIME under `/SQLIME/`.
 
 The deployment workflow checks out the SQLIME source, builds its static app, preserves its license and attribution files, and publishes the combined `dist/` artifact to the `gh-pages` branch. Cloudflare account operations and backend-only services are documented honestly and are not simulated by static pages.
+
+
+## QUBIRA Mail (preview)
+
+- `portal/pages/Mail/` — واجهة بريد عربية/متجاوبة مع الوارد والصادر والمسودات والأرشيف والرسائل المزعجة والمحذوفة.
+- تُنشر تلقائيًا في `/NOVA/Mail/` عبر `scripts/prepare-nova-platform.mjs` الذي ينسخ صفحات `portal/pages/` إلى ناتج Pages.
+- هذه مرحلة واجهة فقط: لا يوجد استقبال أو إرسال أو تسجيل دخول أو تخزين رسائل في هذه النسخة. لا تُدخل بيانات حقيقية.
+- لا تغيّر هذه المرحلة إعدادات DNS أو أسرار Worker أو قواعد بيانات D1 أو موارد Cloudflare.
