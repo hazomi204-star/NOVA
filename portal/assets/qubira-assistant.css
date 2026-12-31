@@ -1,0 +1,36 @@
+:host{all:initial}
+*{box-sizing:border-box;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif}
+.launcher{position:fixed;z-index:2147483000;right:22px;bottom:22px;display:flex;align-items:center;gap:11px;padding:10px 15px 10px 11px;border:1px solid #3b6da0;border-radius:18px;background:linear-gradient(135deg,#102c4d,#080f1e);color:#fff;box-shadow:0 15px 45px #0009,0 0 26px #2678f433;cursor:pointer;backdrop-filter:blur(20px);transition:transform .2s,border-color .2s}
+.launcher:hover{transform:translateY(-3px);border-color:#7dbaff}
+.mark,.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:linear-gradient(135deg,#2678f4,#55d8e2);color:#071426;font:900 23px Inter;box-shadow:0 5px 18px #2678f466}
+.launcher-copy{text-align:right;display:grid;gap:4px}
+.launcher-copy b{font:900 11px Inter;letter-spacing:1px}
+.launcher-copy small{font-size:10px;color:#a8bdd9}
+.online-dot,.state i{width:8px;height:8px;border-radius:50%;background:#43d9a1;box-shadow:0 0 10px #43d9a1}
+.panel{position:fixed;z-index:2147483000;right:22px;bottom:88px;width:min(430px,calc(100vw - 28px));height:min(650px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #31537a;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#15345b66,transparent 42%),#080f1e;color:#f4f8ff;box-shadow:0 25px 90px #000b,0 0 42px #2678f422;backdrop-filter:blur(24px)}
+.panel[hidden]{display:none}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #263650;background:#0b1527}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;border-radius:12px;font-size:19px}
+.brand b{display:block;font:900 12px Inter;letter-spacing:1px}
+.brand small{display:block;margin-top:4px;font-size:10px;color:#91a9c8}
+.close{width:34px;height:34px;border:1px solid #293b57;border-radius:10px;background:#101d32;color:#d9e8ff;font-size:22px;cursor:pointer}
+.state{display:flex;align-items:center;gap:9px;padding:10px 17px;border-bottom:1px solid #1b2a40;color:#91a9c8;font-size:10px}
+.messages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#345071 transparent}
+.message{max-width:95%;padding:11px 13px;border:1px solid #243a58;border-radius:15px;background:#101d31;align-self:flex-start}
+.message.user{align-self:flex-end;background:linear-gradient(135deg,#173a66,#122945);border-color:#2c5d91}
+.message p{margin:0;color:#e6effb;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #29405d}
+.sources b{width:100%;font-size:9px;color:#91a9c8}
+.sources a{padding:5px 8px;border:1px solid #315277;border-radius:8px;color:#8bc4ff;font-size:9px;text-decoration:none}
+.composer{display:grid;gap:8px;padding:12px 14px 8px;border-top:1px solid #263650;background:#0a1425}
+.composer textarea{width:100%;min-height:64px;max-height:150px;resize:vertical;padding:11px 12px;border:1px solid #304966;border-radius:12px;outline:0;background:#0d1b2e;color:#f5f8ff;font-size:12px;line-height:1.7}
+.composer textarea:focus{border-color:#62a6ff;box-shadow:0 0 0 3px #2678f422}
+.composer textarea::placeholder{color:#7189a8}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hint{color:#7189a8;font-size:9px}
+.send{width:40px;height:40px;border:0;border-radius:12px;background:linear-gradient(135deg,#2678f4,#53d6df);color:#061326;font-size:18px;font-weight:900;cursor:pointer}
+.send:disabled{opacity:.55;cursor:wait}
+.status{padding:7px 14px 11px;background:#0a1425;color:#8098b8;font-size:9px;text-align:center}
+@media(max-width:560px){.launcher{right:13px;bottom:13px;padding:9px;border-radius:16px}.launcher-copy{display:grid}.launcher-copy small{display:none}.mark{width:37px;height:37px}.panel{right:8px;bottom:66px;width:calc(100vw - 16px);height:min(700px,calc(100dvh - 82px));border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.launcher{transition:none}}
